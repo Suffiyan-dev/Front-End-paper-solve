@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
+import { GoogleMark } from '../components/auth/GoogleMark';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Eye, EyeOff, Globe } from 'lucide-react';
+import { useToast } from '../components/ui/useToast';
+import AuthLayout from '../components/auth/AuthLayout';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { addToast } = useToast();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,116 +26,68 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-background flex">
-      {/* Left Side: Brand/Product Area */}
-      <div className="hidden lg:flex lg:w-1/2 bg-brand-primary p-12 flex-col justify-between text-white relative overflow-hidden">
-        {/* Subtle background visual: Abstract "Paper" lines */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <div className="absolute top-0 left-0 w-full h-full"
-               style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
-                        backgroundSize: '40px 40px' }}
-          />
-        </div>
+    <AuthLayout
+      headline="Turn past-paper questions into examiner-ready answers."
+      sub="PaperSolve shows you how to structure each answer for full marks, using official mark schemes."
+    >
+      <Link to="/" aria-label="PaperSolve home" className="mb-10 inline-block rounded-pill lg:hidden"><Logo /></Link>
+      <h1 className="text-section font-medium text-ink">Log in</h1>
+      <p className="mt-2 text-md text-ink-2">Your exam questions, solved properly.</p>
 
-        <div className="relative z-10">
-          <Logo variant="full" className="text-white brightness-0 invert" />
-        </div>
+      <form onSubmit={handleLogin} className="mt-8 flex flex-col gap-5">
+        <Input label="Email address" type="email" name="email" autoComplete="email" placeholder="name@email.com" required />
 
-        <div className="relative z-10 max-w-md space-y-6">
-          <h1 className="text-5xl font-display font-bold leading-tight">
-            Turn past-paper questions into examiner-ready answers.
-          </h1>
-          <p className="text-lg text-blue-100 leading-relaxed">
-            PaperSolve helps you understand exactly how to structure your answers to maximize marks, based on official marking schemes.
-          </p>
-        </div>
-
-        <div className="relative z-10 text-sm text-blue-200">
-          © 2026 PaperSolve. Designed for students.
-        </div>
-      </div>
-
-      {/* Right Side: Authentication Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center lg:text-left space-y-2">
-            <Logo variant="full" className="mx-auto lg:mx-0 mb-6" />
-            <h2 className="text-3xl font-display font-bold text-text-heading">Welcome back</h2>
-            <p className="text-text-body">Your exam questions, solved properly.</p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-4">
-              <Input
-                label="Email Address"
-                type="email"
-                placeholder="name@email.com"
-                required
-              />
-
-              <div className="space-y-1">
-                <div className="flex justify-between items-center">
-                  <label className="text-sm font-semibold text-text-heading">Password</label>
-                  <Link to="/forgot-password" className="text-xs font-medium text-brand-primary hover:underline">
-                    Forgot password?
-                  </Link>
-                </div>
-                <div className="relative">
-                  <Input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
-                    required
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-body transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="remember"
-                className="w-4 h-4 rounded border-surface-border text-brand-primary focus:ring-brand-primary/20"
-              />
-              <label htmlFor="remember" className="text-sm text-text-body cursor-pointer">
-                Remember me for 30 days
-              </label>
-            </div>
-
-            <Button type="submit" variant="primary" className="w-full" isLoading={isLoading}>
-              Sign In
-            </Button>
-
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-surface-border"></div>
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-surface-background px-2 text-text-muted">Or continue with</span>
-              </div>
-            </div>
-
-            <Button variant="outline" className="w-full gap-2" type="button">
-              <Globe size={18} />
-              Sign in with Google
-            </Button>
-          </form>
-
-          <p className="text-center text-sm text-text-body">
-            Don't have an account?{' '}
-            <Link to="/signup" className="font-semibold text-brand-primary hover:underline">
-              Create one for free
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="login-password" className="text-sm font-medium text-ink">Password</label>
+            <Link to="/forgot-password" className="text-sm text-ink underline decoration-field underline-offset-4 hover:decoration-ink">
+              Forgot password?
             </Link>
-          </p>
+          </div>
+          <div className="relative">
+            <Input
+              id="login-password"
+              name="password"
+              autoComplete="current-password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Your password"
+              required
+              className="pr-12"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-pill text-muted motion-calm hover:text-ink"
+            >
+              {showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <label htmlFor="remember" className="flex min-h-11 cursor-pointer items-center gap-3 text-md text-ink-2">
+          <input type="checkbox" id="remember" name="remember" className="h-4 w-4" />
+          Keep me logged in for 30 days
+        </label>
+
+        <Button type="submit" size="lg" className="w-full" isLoading={isLoading}>
+          Log in
+        </Button>
+
+        <div className="flex items-center gap-3 text-sm text-muted" aria-hidden="true">
+          <span className="h-px flex-1 bg-rule" />or<span className="h-px flex-1 bg-rule" />
+        </div>
+
+        <Button variant="secondary" size="lg" className="w-full" type="button" onClick={() => addToast("Google sign-in isn’t connected yet.", 'info')}>
+          <GoogleMark />
+          Continue with Google
+        </Button>
+      </form>
+
+      <p className="mt-8 text-md text-ink-2">
+        New to PaperSolve?{' '}
+        <Link to="/signup" className="font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink">Create an account</Link>
+      </p>
+    </AuthLayout>
   );
 }

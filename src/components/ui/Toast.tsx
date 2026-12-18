@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import { X, CheckCircle2, AlertCircle } from 'lucide-react';
+import React, { useCallback, useState } from 'react';
+import { X, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -21,44 +21,43 @@ export const ToastContext = React.createContext<{
   removeToast: () => {},
 });
 
+const ICONS = {
+  success: <CheckCircle2 aria-hidden="true" size={18} className="shrink-0 text-ok" />,
+  error: <AlertCircle aria-hidden="true" size={18} className="shrink-0 text-bad" />,
+  info: <Info aria-hidden="true" size={18} className="shrink-0 text-muted" />,
+};
+
 export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
-
-  const addToast = useCallback((message: string, type: ToastType = 'info') => {
-    const id = Math.random().toString(36).substr(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
-
-    setTimeout(() => {
-      removeToast(id);
-    }, 4000);
-  }, []);
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const addToast = useCallback((message: string, type: ToastType = 'info') => {
+    const id = Math.random().toString(36).slice(2, 11);
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => removeToast(id), 4000);
+  }, [removeToast]);
+
   return (
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
-      <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none">
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:left-auto sm:right-6 sm:bottom-6">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto animate-in slide-in-from-right-full fade-in duration-300 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border border-surface-border min-w-[300px] max-w-md bg-white"
+            className="reveal pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-card border border-rule-2 bg-paper-2 px-4 py-3"
           >
-            {toast.type === 'success' && <CheckCircle2 size={18} className="text-green-500 shrink-0" />}
-            {toast.type === 'error' && <AlertCircle size={18} className="text-red-500 shrink-0" />}
-            {toast.type === 'info' && <div className="w-4 h-4 rounded-full bg-brand-primary shrink-0" />}
-
-            <span className="text-sm font-medium text-text-body flex-1">
-              {toast.message}
-            </span>
-
+            {ICONS[toast.type]}
+            <span className="flex-1 text-sm text-ink">{toast.message}</span>
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
-              className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+              aria-label="Dismiss"
+              className="grid h-8 w-8 place-items-center rounded-pill text-muted motion-calm hover:bg-paper-3 hover:text-ink"
             >
-              <X size={14} className="text-gray-400" />
+              <X aria-hidden="true" size={16} />
             </button>
           </div>
         ))}

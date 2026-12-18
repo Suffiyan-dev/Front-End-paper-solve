@@ -1,0 +1,124 @@
+/* PaperSolve design tokens: Night Desk (Hallmark Console theme, graphite colourway, dark first).
+ * This @theme block is the Tailwind config: every colour, face, size and radius below becomes a
+ * utility (bg-paper, text-ink, font-outlier, text-lead, rounded-card). Tailwind's own palette, sizes,
+ * radii and shadows are cleared first, so a component can only reach a token.
+ * Amber means the student (your question, your marks, the one primary action).
+ * Cool blue means the mark scheme (marking points, evidence, ticks). Never swap them. */
+@theme static {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display: clamp(2.5rem, 4.5vw + 1rem, 4.75rem);
+  --text-section: clamp(1.75rem, 2.5vw + 1rem, 3rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 1rem, 1.3125rem);
+  --text-reading: 1.0625rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* graphite: the ground in three steps, pale ink, hairlines */
+  --color-paper: oklch(17% 0.008 250);
+  --color-paper-2: oklch(21% 0.009 250);
+  --color-paper-3: oklch(13.5% 0.007 250);
+  --color-ink: oklch(95% 0.005 250);
+  --color-ink-2: oklch(83% 0.008 250);
+  --color-muted: oklch(71% 0.01 250);
+  --color-rule: oklch(31% 0.01 250);
+  --color-rule-2: oklch(42% 0.012 250);
+  --color-field: oklch(52% 0.012 250);
+  /* amber: the student */
+  --color-accent: oklch(82% 0.15 80);
+  --color-accent-ink: oklch(18% 0.04 75);
+  --color-accent-text: oklch(82% 0.15 80);
+  --color-accent-soft: oklch(29% 0.05 80);
+  /* cool: the mark scheme */
+  --color-cool: oklch(77% 0.12 245);
+  --color-cool-text: oklch(77% 0.12 245);
+  --color-cool-soft: oklch(29% 0.05 245);
+  /* status, for diffs and states only */
+  --color-ok: oklch(76% 0.15 150);
+  --color-ok-soft: oklch(24.5% 0.03 150);
+  --color-bad: oklch(70% 0.17 25);
+  --color-bad-soft: oklch(24.5% 0.035 25);
+  --color-focus: oklch(82% 0.15 80);
+  --color-scrim: oklch(10% 0.006 250 / 0.72);
+
+  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --font-mono: var(--font-outlier);
+
+  --radius-chip: 4px;
+  --radius-pill: 6px;
+  --radius-card: 10px;
+  --radius-full: 9999px;
+
+  --tracking-display: -0.03em;
+}
+
+/* paper: the daytime colourway. Same meanings, amber and cool deepened to hold AA on light ground. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: oklch(98% 0.006 85);
+  --color-paper-2: oklch(99.6% 0.003 85);
+  --color-paper-3: oklch(95.5% 0.008 85);
+  --color-ink: oklch(19% 0.01 60);
+  --color-ink-2: oklch(31% 0.01 60);
+  --color-muted: oklch(46% 0.012 60);
+  --color-rule: oklch(89% 0.008 80);
+  --color-rule-2: oklch(77% 0.01 80);
+  --color-field: oklch(62% 0.01 80);
+  --color-accent: oklch(80% 0.145 78);
+  --color-accent-ink: oklch(20% 0.04 70);
+  --color-accent-text: oklch(47% 0.115 62);
+  --color-accent-soft: oklch(94% 0.05 85);
+  --color-cool: oklch(52% 0.14 250);
+  --color-cool-text: oklch(46% 0.14 250);
+  --color-cool-soft: oklch(95% 0.025 245);
+  --color-ok: oklch(47% 0.12 150);
+  --color-ok-soft: oklch(95% 0.035 150);
+  --color-bad: oklch(50% 0.17 25);
+  --color-bad-soft: oklch(95% 0.025 25);
+  --color-focus: oklch(47% 0.115 62);
+  --color-scrim: oklch(19% 0.01 60 / 0.4);
+}
+
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1280px;
+  --measure: 68ch;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap: 144px;
+  --rule-hair: 1px;
+  --display-weight: 500;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap: 96px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap: 72px; --gap-columns: 16px; } }

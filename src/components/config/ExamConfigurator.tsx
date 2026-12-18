@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { boardsOf, levelsOf, subjectsOf, type SubjectInfo } from '../../lib/subjects';
 import { MarksSelector } from '../ui/MarksSelector';
 import BoardSelector from './BoardSelector';
@@ -7,24 +7,46 @@ import SubjectSelector from './SubjectSelector';
 import SubjectsGate from './SubjectsGate';
 
 interface ExamConfiguratorProps {
+  /** Called with the full choice whenever board, level, subject and marks are all set. */
   onConfigComplete: (config: { board: string, level: string, subject: string, marks: number }) => void;
+  /** Called when a change leaves the choice incomplete again. */
+  onIncomplete?: () => void;
+  /** A subject to jump to, as board/level/slug, from a Quick Start shortcut. */
+  preset?: string | null;
+  /** Marks the pasted question gives itself, like "[3]" at its end; they set the slider. */
+  marksFromQuestion?: number | null;
 }
 
-const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: SubjectInfo[] }> = ({ onConfigComplete, subjects }) => {
-  const [config, setConfig] = useState({
-    board: '' as string | null,
-    level: '' as string | null,
-    subject: '' as string | null,
-    marks: 5,
+function Step({ n, label, children }: { n: number; label: string; children: React.ReactNode }) {
+  return (
+    <div className="reveal grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-3">
+      <span className="measured pt-0.5 text-md text-muted" aria-hidden="true">{n}</span>
+      <p className="text-md font-medium text-ink">{label}</p>
+      <div className="col-start-2">{children}</div>
+    </div>
+  );
+}
+
+/** The only choice there is, picked for the student, so the common case is one tap shorter. */
+const only = <T extends { id: string; available: number }>(groups: T[]) => {
+  const open = groups.filter((g) => g.available > 0);
+  return open.length === 1 ? open[0].id : null;
+};
+
+const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: SubjectInfo[] }> = ({ onConfigComplete, onIncomplete, preset, marksFromQuestion, subjects }) => {
+  const [config, setConfig] = useState(() => {
+    const board = only(boardsOf(subjects));
+    const level = board ? only(levelsOf(subjects, board)) : null;
+    return { board: board as string | null, level: level as string | null, subject: null as string | null, marks: 5 };
   });
 
-  const updateConfig = (key: keyof typeof config, value: any) => {
+  const updateConfig = (key: keyof typeof config, value: string | number | null) => {
     setConfig(prev => {
       const next = { ...prev, [key]: value };
 
       // Progressive Reset Logic
       if (key === 'board') {
-        next.level = null;
+        next.level = only(levelsOf(subjects, value as string));
         next.subject = null;
       } else if (key === 'level') {
         next.subject = null;
@@ -34,99 +56,74 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
     });
   };
 
-  const handleComplete = () => {
+  // A Quick Start shortcut sets board, level and subject in one go.
+  useEffect(() => {
+    const s = subjects.find((x) => `${x.board}/${x.level}/${x.slug}` === preset && x.available);
+    if (s) setConfig((prev) => ({ ...prev, board: s.board, level: s.level, subject: s.slug }));
+  }, [preset, subjects]);
+
+  // A question that ends with its marks sets them, so pasting straight from the paper is one step.
+  useEffect(() => {
+    if (marksFromQuestion) setConfig((prev) => (prev.marks === marksFromQuestion ? prev : { ...prev, marks: marksFromQuestion }));
+  }, [marksFromQuestion]);
+
+  // The parent always holds the current complete choice, so one Solve button is enough.
+  const report = useRef({ onConfigComplete, onIncomplete });
+  report.current = { onConfigComplete, onIncomplete };
+  useEffect(() => {
     if (config.board && config.level && config.subject) {
-      onConfigComplete({
-        board: config.board,
-        level: config.level!,
-        subject: config.subject!,
-        marks: config.marks,
-      });
+      report.current.onConfigComplete({ board: config.board, level: config.level, subject: config.subject, marks: config.marks });
+    } else {
+      report.current.onIncomplete?.();
     }
-  };
+  }, [config]);
+
+  const boards = boardsOf(subjects);
+  const levels = levelsOf(subjects, config.board);
+  let n = 1;
 
   return (
-    <div className="space-y-6 py-4">
-      {/* Stage 1: Board */}
-      <div className="space-y-4 animate-in fade-in duration-500">
-        <div className="flex items-center gap-2">
-          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold">1</span>
-          <label className="text-sm font-bold text-text-heading uppercase tracking-wider">Select Examination Board</label>
-        </div>
-        <BoardSelector
-          boards={boardsOf(subjects)}
-          selectedBoard={config.board}
-          onSelect={(id) => updateConfig('board', id)}
-        />
-      </div>
-
-      {/* Stage 2: Level - Progressive Reveal */}
-      {config.board && (
-        <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
-          <div className="flex items-center gap-2">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold">2</span>
-            <label className="text-sm font-bold text-text-heading uppercase tracking-wider">Select Level</label>
-          </div>
-          <LevelSelector
-            levels={levelsOf(subjects, config.board)}
-            selectedLevel={config.level}
-            onSelect={(l) => updateConfig('level', l)}
-          />
-        </div>
+    <div className="flex flex-col gap-8">
+      {boards.length > 0 && (
+        <Step n={n++} label="Exam board">
+          <BoardSelector boards={boards} selectedBoard={config.board} onSelect={(id) => updateConfig('board', id)} />
+        </Step>
       )}
 
-      {/* Stage 3: Subject - Progressive Reveal */}
+      {config.board && levels.length > 0 && (
+        <Step n={n++} label="Level">
+          <LevelSelector levels={levels} selectedLevel={config.level} onSelect={(l) => updateConfig('level', l)} />
+        </Step>
+      )}
+
       {config.level && (
-        <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
-          <div className="flex items-center gap-2">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold">3</span>
-            <label className="text-sm font-bold text-text-heading uppercase tracking-wider">Select Subject</label>
-          </div>
+        <Step n={n++} label="Subject">
           <SubjectSelector
             subjects={subjectsOf(subjects, config.board, config.level)}
             selectedSubject={config.subject}
             onSelect={(s) => updateConfig('subject', s)}
           />
-        </div>
+        </Step>
       )}
 
-      {/* Stage 4: Marks - Progressive Reveal */}
       {config.subject && (
-        <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
-          <div className="flex items-center gap-2">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold">4</span>
-            <label className="text-sm font-bold text-text-heading uppercase tracking-wider">Calibrate Answer Depth</label>
+        <Step n={n++} label="How many marks is it worth?">
+          <div className="max-w-lg">
+            <MarksSelector value={config.marks} onChange={(m) => updateConfig('marks', m)} />
+            <p className="mt-2 text-sm text-muted" aria-live="polite">
+              {marksFromQuestion === config.marks
+                ? <>Read from your question’s <span className="measured">[{marksFromQuestion}]</span></>
+                : <>Or end the question with its marks, like <span className="measured">[3]</span></>}
+            </p>
           </div>
-          <div className="p-6 bg-surface-background rounded-2xl border border-surface-border">
-            <MarksSelector
-              value={config.marks}
-              onChange={(m) => updateConfig('marks', m)}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Final Call to Action */}
-      {config.subject && (
-        <div className="flex justify-center pt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <Button
-            variant="primary"
-            className="px-12 py-6 text-lg font-bold shadow-lg hover:scale-105 transition-transform"
-            onClick={handleComplete}
-          >
-            Ready to Solve <ChevronRight size={20} />
-          </Button>
-        </div>
+        </Step>
       )}
     </div>
   );
 };
 
-import { Button } from '../ui/Button';
-import { ChevronRight } from 'lucide-react';
-
 const ExamConfigurator: React.FC<ExamConfiguratorProps> = (props) => (
-  <SubjectsGate>{(subjects) => <ExamConfiguratorBody {...props} subjects={subjects} />}</SubjectsGate>
+  <SubjectsGate showOffline>{(subjects) => <ExamConfiguratorBody {...props} subjects={subjects} />}</SubjectsGate>
 );
 
 export default ExamConfigurator;

@@ -1,31 +1,50 @@
-import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import type { EvidenceStrength } from '../../lib/ask';
+import { Badge } from '../ui/Badge';
+import { cn } from '../../lib/utils';
 
 interface GroundingIndicatorProps {
+  /** How many past-paper passages the answer was checked against. */
   count: number;
+  strength?: EvidenceStrength;
+  note?: string;
+  /** The past paper the mark scheme came from, when one matched. */
+  schemeSource?: string;
 }
 
-const GroundingIndicator: React.FC<GroundingIndicatorProps> = ({ count }) => {
+const LABEL: Record<EvidenceStrength, string> = {
+  strong: 'Close match to past papers',
+  partial: 'Partial match to past papers',
+  weak: 'No close past-paper match',
+};
+
+/** How sure the answer is: the evidence strength first, its sources on request. */
+const GroundingIndicator: React.FC<GroundingIndicatorProps> = ({ count, strength = 'partial', note, schemeSource }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const panel = useId();
 
   return (
     <div className="flex flex-col gap-2">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-xs font-medium text-text-muted hover:text-brand-primary transition-colors"
-      >
-        <BookOpen size={14} />
-        <span>Based on {count} relevant marking-scheme references</span>
-        {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-      </button>
-
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge variant={strength === 'weak' ? 'warn' : 'scheme'}>{LABEL[strength]}</Badge>
+        {count > 0 && (
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-expanded={isOpen}
+            aria-controls={panel}
+            className="inline-flex min-h-11 items-center gap-1 text-sm text-muted motion-calm hover:text-ink"
+          >
+            {isOpen ? 'Hide sources' : `Checked against ${count} past-paper ${count === 1 ? 'passage' : 'passages'}`}
+            <ChevronDown aria-hidden="true" size={16} className={cn('motion-calm', isOpen && 'rotate-180')} />
+          </button>
+        )}
+      </div>
+      {note && <p className="max-w-prose text-sm text-muted">{note}</p>}
       {isOpen && (
-        <div className="p-3 bg-gray-50 rounded-lg border border-surface-border text-xs text-text-body space-y-2 animate-in fade-in slide-in-from-top-2">
-          <div className="font-semibold text-text-heading">Source References:</div>
-          <div className="pl-2 space-y-1">
-            <div className="p-2 bg-white border border-gray-100 rounded">Reference 1: Page 42, Section 3.2</div>
-            <div className="p-2 bg-white border border-gray-100 rounded">Reference 2: Mark Scheme Summer 2022, Q4</div>
-          </div>
+        <div id={panel} className="reveal rounded-pill border border-rule bg-paper-3 p-3 text-sm text-ink-2">
+          {schemeSource ? <>Mark scheme matched: <span className="measured">{schemeSource}</span></> : 'No single mark scheme matched; the passages were used for wording only.'}
         </div>
       )}
     </div>

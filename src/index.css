@@ -1,86 +1,111 @@
+/* Hallmark · shape: Workbench (/) · app screens (/dashboard, /workspace, /settings, auth) · genre: modern-minimal · theme: Console (deal manual pick: user chose Console (Night Desk) from a 3-theme shortlist, seed exam-answer-tool-pakistani-0c17·f62064f6·2026-12-18·r0) · redesign: full
+ * hero: Stage (/) · nav: edge-aligned wordmark, two links, one action · footer: a quiet mast · imagery: the product (the marked answer) and one hairline figure, no photographs · signature: the marked script, ticks in the examiner's margin · console: graphite, paper by request
+ * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (Console keeps still), answered with one reveal and marks that land in sequence, both off under reduced motion */
+/* Theme note, Console "no reveal": the owner asked for section reveals and marking points that appear in sequence; one short rise, reduced motion removes it */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap');
+/* ---------- utilities the components share ---------- */
 
-@theme {
-  --color-brand-primary: var(--brand-primary);
-  --color-brand-secondary: var(--brand-secondary);
-  --color-brand-accent: var(--brand-accent);
-  --color-brand-soft: var(--brand-soft);
-  --color-surface-background: var(--surface-background);
-  --color-surface-card: var(--surface-card);
-  --color-surface-border: var(--surface-border);
-  --color-text-heading: var(--text-heading);
-  --color-text-body: var(--text-body);
-  --color-text-muted: var(--text-muted);
-
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Montserrat', system-ui, sans-serif;
+/* the one motion recipe: named properties, one curve, the short duration */
+@utility motion-calm {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--dur-short);
+  transition-timing-function: var(--ease-out);
 }
 
-:root {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-
-  /* Light Theme Palette */
-  --surface-background: #F9FAFB;
-  --surface-card: #FFFFFF;
-  --surface-border: #E5E7EB;
-  --text-heading: #111827;
-  --text-body: #4B5563;
-  --text-muted: #6B7280;
-  --brand-primary: #4F46E5;
-  --brand-secondary: #3730A3;
-  --brand-accent: #F59E0B;
-  --brand-soft: #EEF2FF;
+/* what an instrument wrote: marks, units, formulae, codes */
+@utility measured {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
-[data-theme='dark'] {
-  /* Dark Theme Palette - Layered Slate */
-  --surface-background: #0F172A;
-  --surface-card: #1E293B;
-  --surface-border: #334155;
-  --text-heading: #F8FAFC;
-  --text-body: #94A3B8;
-  --text-muted: #64748B;
-  --brand-primary: #818CF8;
-  --brand-secondary: #4F46E5;
-  --brand-accent: #FBBF24;
-  --brand-soft: #1E293B;
+/* the reading measure for answer text */
+/* A number field without the browser's spin arrows: the − and + buttons beside it do that job */
+@utility no-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  &::-webkit-inner-spin-button, &::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }
 
-body {
-  margin: 0;
-  background-color: var(--surface-background);
-  color: var(--text-body);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
+/* The marks slider: a thin track filled to the thumb, a thumb big enough for a thumb, labels under
+   their own stops. The fill and the labels share one formula so they line up with the native thumb. */
+.marks-track { --thumb: 1.5rem; --rail: 0.375rem; }
+.marks-range {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; height: 2.75rem; margin: 0;
+  background: transparent; cursor: pointer;
+}
+.marks-range::-webkit-slider-runnable-track {
+  height: var(--rail); border-radius: var(--radius-full);
+  background: linear-gradient(to right,
+    var(--color-accent-text) calc(var(--thumb) / 2 + var(--fill) * (100% - var(--thumb))),
+    var(--color-field) 0);
+}
+.marks-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: var(--thumb); height: var(--thumb); margin-top: calc((var(--rail) - var(--thumb)) / 2);
+  border-radius: var(--radius-full); border: 0.1875rem solid var(--color-paper);
+  background: var(--color-accent-text);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.marks-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.marks-range::-moz-range-track { height: var(--rail); border-radius: var(--radius-full); background: var(--color-field); }
+.marks-range::-moz-range-progress { height: var(--rail); border-radius: var(--radius-full); background: var(--color-accent-text); }
+.marks-range::-moz-range-thumb {
+  width: var(--thumb); height: var(--thumb); box-sizing: border-box;
+  border-radius: var(--radius-full); border: 0.1875rem solid var(--color-paper);
+  background: var(--color-accent-text);
+}
+.marks-label {
+  position: absolute; top: 0;
+  left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)));
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: reduce) { .marks-range::-webkit-slider-thumb { transition: none; } }
+
+@utility measure {
+  max-width: var(--measure);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Montserrat', sans-serif;
-  color: var(--text-heading);
-  text-wrap: balance;
+/* a section or a marking point entering: a short rise, visible by default, off under reduced motion */
+@utility reveal {
+  animation: rise var(--dur-long) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
 }
 
-/* Accessibility: High-visibility focus rings for keyboard users */
-:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 2px;
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
-/* Reduced Motion Support */
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/* the calm progress line under "Writing your answer": it fills once, it does not loop */
+@keyframes fill-line {
+  from { transform: scaleX(0.04); }
+  to { transform: scaleX(0.92); }
+}
+@utility progress-fill {
+  transform-origin: left center;
+  animation: fill-line 14s var(--ease-out) both;
 }
 
-/* Custom selection color */
-::selection {
-  background-color: var(--brand-primary);
-  color: white;
+/* scroll reveal for homepage sections: content stays visible without script and under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal]:not([data-shown]) { opacity: 0; transform: translateY(12px); }
+  .js [data-reveal] { transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 }
+
+/* the hairline figure takes its palette from the tokens: cool is the mark scheme, so the lit answer is cool */
+[data-hairline] {
+  --hairline-plate: var(--color-paper);
+  --hairline-hi: var(--color-cool);
+  --hairline-edge: color-mix(in oklab, var(--color-ink) 64%, var(--color-paper));
+  --hairline-mid: color-mix(in oklab, var(--color-ink) 40%, var(--color-paper));
+  --hairline-lo: var(--color-rule-2);
+  --hairline-stroke: 1;
+}
+
+/* native controls follow the theme */
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--color-accent); }

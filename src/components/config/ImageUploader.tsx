@@ -1,13 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import {
-  CloudUpload,
-  X,
-  FileText,
-  AlertCircle,
-  Loader2,
-  Send
-} from 'lucide-react';
-import { cn } from '../../lib/utils';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ImageUp, X, AlertCircle, Send } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 type UploadState = 'IDLE' | 'PREVIEW' | 'PROCESSING' | 'ERROR';
@@ -15,38 +7,37 @@ type UploadState = 'IDLE' | 'PREVIEW' | 'PROCESSING' | 'ERROR';
 interface ImageUploaderProps {
   onSolve: (image: File, instructions: string) => Promise<void>;
   onSwitchToText: () => void;
+  /** Solving needs a subject and marks first; the button waits until they are set. */
+  disabled?: boolean;
 }
 
-const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText }) => {
+const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText, disabled }) => {
   const [state, setState] = useState<UploadState>('IDLE');
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [instructions, setInstructions] = useState('');
-  const [processStep, setProcessStep] = useState(0);
+  const [dragging, setDragging] = useState(false);
 
-  const processingSteps = [
-    "Reading question...",
-    "Understanding question...",
-    "Preparing examiner-style answer...",
-  ];
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   const handleFile = useCallback((selectedFile: File | null) => {
     if (selectedFile && selectedFile.type.startsWith('image/')) {
       setFile(selectedFile);
       setPreviewUrl(URL.createObjectURL(selectedFile));
       setState('PREVIEW');
+    } else if (selectedFile) {
+      setState('ERROR');
     }
   }, []);
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    const droppedFile = e.dataTransfer.files[0] || null;
-    handleFile(droppedFile);
+    setDragging(false);
+    handleFile(e.dataTransfer.files[0] || null);
   };
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
-    handleFile(selectedFile);
+    handleFile(e.target.files?.[0] || null);
   };
 
   const handleRemove = () => {
@@ -58,143 +49,81 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText }
 
   const startSolving = async () => {
     if (!file) return;
-
     setState('PROCESSING');
-
-    // Simulate sequential processing steps
-    for (let i = 0; i < processingSteps.length; i++) {
-      setProcessStep(i);
-      await new Promise(resolve => setTimeout(resolve, 1500));
-    }
-
     try {
       await onSolve(file, instructions);
-    } catch (error) {
+    } catch {
       setState('ERROR');
     }
   };
 
   return (
-    <div className="w-full transition-all duration-300">
+    <div className="w-full">
       {state === 'IDLE' && (
-        <div
-          onDragOver={(e) => e.preventDefault()}
+        <label
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
-          className="relative group cursor-pointer"
+          className={`flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed p-6 text-center motion-calm focus-within:border-ink-2 hover:border-muted ${dragging ? 'border-ink-2 bg-paper-2' : 'border-field bg-paper-3'}`}
         >
-          <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-surface-border rounded-2xl bg-surface-background hover:bg-brand-primary/5 hover:border-brand-primary/50 transition-all cursor-pointer group">
-            <div className="p-3 bg-white rounded-full shadow-sm border border-surface-border mb-3 group-hover:scale-110 transition-transform duration-200">
-              <CloudUpload size={24} className="text-brand-primary" />
-            </div>
-            <span className="text-sm font-bold text-text-heading mb-1">Upload a question image</span>
-            <span className="text-xs text-text-muted">PNG, JPG or screenshot</span>
-            <input
-              type="file"
-              className="hidden"
-              accept="image/*"
-              onChange={onFileChange}
-            />
-          </label>
-        </div>
+          <ImageUp aria-hidden="true" size={24} className="text-muted" />
+          <span className="text-md font-medium text-ink">Take or choose a photo of the question</span>
+          <span className="text-sm text-muted">PNG, JPG or a screenshot. Keep the whole question in the frame.</span>
+          <input type="file" className="visually-hidden" accept="image/*" onChange={onFileChange} />
+        </label>
       )}
 
       {state === 'PREVIEW' && (
-        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="relative w-full aspect-video rounded-2xl overflow-hidden border-2 border-surface-border bg-gray-100 group">
+        <div className="reveal flex flex-col gap-4">
+          <div className="relative overflow-hidden rounded-card border border-rule bg-paper-3">
             {previewUrl && (
-              <img
-                src={previewUrl}
-                alt="Question preview"
-                className="w-full h-full object-contain"
-              />
+              <img src={previewUrl} alt="Your question photo" width={640} height={360} decoding="async" className="aspect-video w-full object-contain" />
             )}
-            <div className="absolute top-2 right-2 flex gap-2">
-              <button
-                onClick={handleRemove}
-                className="p-2 bg-white/90 backdrop-blur rounded-full shadow-sm text-red-500 hover:bg-red-50 transition-colors"
-                title="Remove Image"
-              >
-                <X size={16} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleRemove}
+              aria-label="Remove the photo"
+              className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-pill border border-field bg-paper-2 text-ink motion-calm hover:border-muted"
+            >
+              <X aria-hidden="true" size={16} />
+            </button>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-text-muted">
-              <FileText size={14} />
-              <span>Optional instructions for the AI</span>
-            </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="photo-instructions" className="text-sm text-muted">Anything to add? Optional</label>
             <textarea
+              id="photo-instructions"
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
-              placeholder="Example: Focus only on part (b)..."
-              className="w-full p-3 text-sm bg-surface-card border border-surface-border rounded-xl focus:ring-2 focus:ring-brand-primary/20 outline-none resize-none h-20"
+              placeholder="For example: only part (b), worth 3 marks"
+              rows={2}
+              className="w-full resize-none rounded-pill border border-field bg-paper-3 p-3 text-md text-ink placeholder:text-muted motion-calm focus-visible:border-accent"
             />
-            <Button
-              variant="primary"
-              className="w-full py-3 font-bold gap-2 shadow-md"
-              onClick={startSolving}
-            >
-              Solve Question <Send size={18} />
-            </Button>
           </div>
+          <Button size="lg" className="w-full" onClick={startSolving} disabled={disabled}>
+            Solve from the photo <Send aria-hidden="true" size={18} />
+          </Button>
         </div>
       )}
 
       {state === 'PROCESSING' && (
-        <div className="flex flex-col items-center justify-center p-8 space-y-6 animate-in fade-in duration-300">
-          <div className="relative">
-            <div className="w-16 h-16 border-4 border-brand-primary/20 border-t-brand-primary rounded-full animate-spin" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Loader2 size={24} className="text-brand-primary animate-spin" />
-            </div>
-          </div>
-
-          <div className="text-center space-y-2">
-            <p className="text-base font-medium text-text-heading animate-pulse">
-              {processingSteps[processStep]}
-            </p>
-            <div className="flex justify-center gap-1">
-              {processingSteps.map((_, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "w-1.5 h-1.5 rounded-full transition-all duration-500",
-                    i === processStep ? "bg-brand-primary w-3" : i < processStep ? "bg-brand-primary" : "bg-gray-300"
-                  )}
-                />
-              ))}
-            </div>
-          </div>
+        <div role="status" className="flex min-h-40 items-center justify-center rounded-card border border-rule bg-paper-3 p-6 text-md text-ink-2">
+          Opening the workspace…
         </div>
       )}
 
       {state === 'ERROR' && (
-        <div className="p-6 border-2 border-red-100 bg-red-50 rounded-2xl text-center space-y-4 animate-in zoom-in-95 duration-300">
-          <div className="flex justify-center">
-            <div className="p-3 bg-white rounded-full text-red-500 shadow-sm">
-              <AlertCircle size={24} />
+        <div role="alert" className="flex flex-col items-start gap-4 rounded-card border border-rule bg-paper-3 p-5">
+          <div className="flex items-start gap-3">
+            <AlertCircle aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-bad" />
+            <div>
+              <h3 className="text-md font-medium text-ink">That file couldn’t be used</h3>
+              <p className="mt-1 text-md text-ink-2">Choose a clear photo or screenshot of the question, in good light.</p>
             </div>
           </div>
-          <div className="space-y-1">
-            <h3 className="font-bold text-text-heading">Image unreadable</h3>
-            <p className="text-sm text-text-muted">We couldn't read this question clearly. Please ensure the photo is well-lit and clear.</p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button
-              variant="outline"
-              className="bg-white hover:bg-gray-50"
-              onClick={() => setState('IDLE')}
-            >
-              Try another image
-            </Button>
-            <Button
-              variant="ghost"
-              className="text-text-muted"
-              onClick={onSwitchToText}
-            >
-              Type the question instead
-            </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setState('IDLE')}>Try another photo</Button>
+            <Button variant="ghost" onClick={onSwitchToText}>Type the question instead</Button>
           </div>
         </div>
       )}

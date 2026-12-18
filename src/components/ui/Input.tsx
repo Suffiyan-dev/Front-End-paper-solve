@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { cn } from '../../lib/utils';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -7,30 +7,33 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
+export const fieldClass =
+  'w-full h-11 px-3 rounded-pill border border-field bg-paper-3 text-ink placeholder:text-muted motion-calm hover:border-muted focus-visible:border-accent';
+
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, description, error, ...props }, ref) => {
+  ({ className, label, description, error, id, ...props }, ref) => {
+    const auto = useId();
+    const inputId = id ?? auto;
     return (
-      <div className="flex flex-col gap-1.5 w-full">
+      <div className="flex w-full flex-col gap-2">
         {(label || description) && (
-          <div className="flex flex-col gap-0.5">
-            {label && <label className="text-sm font-semibold text-text-heading">{label}</label>}
-            {description && <p className="text-xs text-text-muted">{description}</p>}
+          <div className="flex flex-col gap-1">
+            {label && <label htmlFor={inputId} className="text-sm font-medium text-ink">{label}</label>}
+            {description && <p className="text-sm text-muted">{description}</p>}
           </div>
         )}
         <input
           ref={ref}
-          className={cn(
-            'px-3 py-2 bg-surface-card border border-surface-border rounded-md text-text-body transition-all',
-            'placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary',
-            error && 'border-red-500 focus:ring-red-500/20 focus:border-red-500',
-            className
-          )}
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${inputId}-error` : undefined}
+          className={cn(fieldClass, error && 'border-bad', className)}
           {...props}
         />
-        {error && <span className="text-xs text-red-500">{error}</span>}
+        {error && <span id={`${inputId}-error`} className="text-sm text-bad">{error}</span>}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

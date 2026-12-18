@@ -1,90 +1,120 @@
 import React from 'react';
+import { PenLine, X } from 'lucide-react';
+import type { AnsweredResponse } from '../../lib/ask';
+import { cn } from '../../lib/utils';
+import { Badge } from '../ui/Badge';
 import MarkCalibration from './MarkCalibration';
 import GroundingIndicator from './GroundingIndicator';
 import MessageActions from './MessageActions';
 
 interface AnswerCardProps {
-  content: {
-    text: string;
-    type: 'numerical' | 'theory';
-    formula?: string;
-    substitution?: string;
-    calculation?: string;
-    finalAnswer?: string;
-    points?: string[];
-  };
+  response: AnsweredResponse;
   marks: number;
-  referencesCount: number;
+  onCopy?: () => void;
+  onRegenerate?: () => void;
+  onUnavailable?: (label: string) => void;
+  /** Hide the actions row, for the homepage sample. */
+  showActions?: boolean;
 }
 
-const AnswerCard: React.FC<AnswerCardProps> = ({ content, marks, referencesCount }) => {
-  const isNumerical = content.type === 'numerical';
+/** Working lines (an equation, a substitution, a result with a unit) are set in the measured face. */
+const isWorking = (line: string) => line.length <= 64 && /[=±×÷√²³⁻½]/.test(line);
+
+function Section({ title, aside, children, index }: { title: string; aside?: React.ReactNode; children: React.ReactNode; index: number }) {
+  return (
+    <section className="reveal border-t border-rule px-4 py-6 sm:px-8" style={{ '--i': index } as React.CSSProperties}>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <h3 className="text-lg font-medium text-ink">{title}</h3>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The answer, laid out like a marked exam script: the exam-ready answer, what earns the marks with the
+ * examiner's margin, common mistakes, and a diagram section only when the question needs one.
+ */
+const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRegenerate, onUnavailable, showActions = true }) => {
+  const { sections } = response;
+  const scheme = response.matched_mark_scheme?.source;
+  let i = 0;
 
   return (
-    <div className="w-full max-w-3xl mx-auto mb-8 animate-in slide-in-from-right-4 duration-500">
-      <div className="bg-white border border-surface-border rounded-2xl p-6 shadow-sm">
-        {/* Response Content */}
-        <div className="space-y-6">
-          {isNumerical ? (
-            <div className="space-y-4">
-              {content.formula && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-text-muted uppercase">Formula</span>
-                  <div className="p-3 bg-gray-50 rounded-lg border-l-4 border-brand-primary italic font-medium text-text-heading">
-                    {content.formula}
-                  </div>
-                </div>
-              )}
+    <article aria-label="Answer" className="w-full overflow-hidden rounded-card border border-rule bg-paper-2">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
+        <p className="text-md font-medium text-ink">Answer</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {response.paper && <Badge variant="secondary">Paper {response.paper}</Badge>}
+          <Badge variant="scheme"><span className="measured">{marks}</span> {marks === 1 ? 'mark' : 'marks'}</Badge>
+        </div>
+      </header>
 
-              {content.substitution && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-text-muted uppercase">Substitution</span>
-                  <div className="p-3 bg-gray-50 rounded-lg text-text-body font-mono">
-                    {content.substitution}
-                  </div>
-                </div>
-              )}
+      {response.notice && (
+        <p className="border-t border-rule bg-paper-3 px-4 py-3 text-sm text-ink sm:px-8">{response.notice}</p>
+      )}
 
-              {content.calculation && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-text-muted uppercase">Calculation</span>
-                  <div className="p-3 bg-gray-50 rounded-lg text-text-body leading-relaxed">
-                    {content.calculation}
-                  </div>
-                </div>
-              )}
+      <Section title="Exam-ready answer" index={i++}>
+        <ol className="flex flex-col gap-3">
+          {sections.answer_lines.map((line, n) => (
+            <li key={n} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-2">
+              <span className="measured text-sm text-muted" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>
+              <span className={cn('leading-relaxed text-ink break-words', isWorking(line) ? 'measured text-lg' : 'text-reading')}>{line}</span>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
-              {content.finalAnswer && (
-                <div className="mt-4 p-4 bg-brand-primary/10 border border-brand-primary/20 rounded-xl text-center">
-                  <span className="block text-xs font-bold text-brand-primary uppercase mb-1">Final Answer</span>
-                  <span className="text-2xl font-bold text-text-heading">
-                    {content.finalAnswer}
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {content.points?.map((point, i) => (
-                <div key={i} className="flex gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                  <span className="shrink-0 w-6 h-6 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center text-xs font-bold">
-                    {i + 1}
-                  </span>
-                  <p className="text-text-body leading-relaxed">{point}</p>
-                </div>
+      <Section title="What earns the marks" index={i++}>
+        <MarkCalibration marks={marks} points={sections.marks_breakdown} source={sections.marks_source} schemeSource={scheme} />
+      </Section>
+
+      <Section
+        title="Common mistakes"
+        index={i++}
+        aside={<Badge variant={sections.mistakes_source === 'examiner_reports' ? 'scheme' : 'secondary'}>
+          {sections.mistakes_source === 'examiner_reports' ? 'From examiner reports' : 'General advice'}
+        </Badge>}
+      >
+        {sections.examiner_quote && (
+          <blockquote className="mb-4 border-l-2 border-cool pl-4 text-md leading-relaxed text-ink-2">{sections.examiner_quote}</blockquote>
+        )}
+        <ul className="flex flex-col gap-3">
+          {sections.common_mistakes.map((m, n) => (
+            <li key={n} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2">
+              <X aria-hidden="true" size={18} className="mt-1 text-bad" />
+              <span className="text-md leading-relaxed text-ink">{m}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {sections.diagram.length > 0 && (
+        <Section title="Diagram to draw" index={i++} aside={<span className="text-sm text-muted">Draw it in pencil with a ruler</span>}>
+          <div className="rounded-pill border border-dashed border-rule-2 bg-paper-3 p-4 sm:p-5">
+            <ol className="flex flex-col gap-3">
+              {sections.diagram.map((d, n) => (
+                <li key={n} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2">
+                  <PenLine aria-hidden="true" size={16} className="mt-1 text-muted" />
+                  <span className="text-md leading-relaxed text-ink">{d}</span>
+                </li>
               ))}
-            </div>
-          )}
-        </div>
+            </ol>
+          </div>
+        </Section>
+      )}
 
-        {/* Footer Components */}
-        <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col gap-6">
-          <MarkCalibration marks={marks} />
-          <GroundingIndicator count={referencesCount} />
-          <MessageActions />
-        </div>
-      </div>
-    </div>
+      <footer className="flex flex-col gap-5 border-t border-rule px-4 py-6 sm:px-8">
+        <GroundingIndicator count={response.evidence?.length ?? 0} strength={response.evidence_strength} note={response.evidence_note} schemeSource={scheme} />
+        {response.warnings.length > 0 && (
+          <ul className="flex flex-col gap-1 text-sm text-muted">
+            {response.warnings.map((w, n) => <li key={n}>Check this: {w}</li>)}
+          </ul>
+        )}
+        {showActions && <MessageActions onCopy={onCopy} onRegenerate={onRegenerate} onUnavailable={onUnavailable} />}
+      </footer>
+    </article>
   );
 };
 
