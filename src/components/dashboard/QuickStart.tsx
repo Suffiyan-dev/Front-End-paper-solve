@@ -1,48 +1,42 @@
 import React from 'react';
-import { cn } from '../../lib/utils';
-import { BookOpen } from 'lucide-react';
 import SubjectsGate from '../config/SubjectsGate';
 
 interface QuickStartProps {
   onShortcutClick: (subject: string) => void;
 }
 
-const COLORS = [
-  'bg-blue-50 text-blue-600 border-blue-100',
-  'bg-indigo-50 text-indigo-600 border-indigo-100',
-  'bg-emerald-50 text-emerald-600 border-emerald-100',
-  'bg-rose-50 text-rose-600 border-rose-100',
-];
-
-const QuickStart: React.FC<QuickStartProps> = ({ onShortcutClick }) => {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <BookOpen size={16} className="text-text-muted" />
-        <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Quick Start</span>
-      </div>
+// One shortcut per subject, in one colour: what's ready is a button, what isn't says when.
+const QuickStart: React.FC<QuickStartProps> = ({ onShortcutClick }) => (
+  <section aria-labelledby="quick-start">
+    <h2 id="quick-start" className="text-md font-medium text-ink">Start in a subject</h2>
+    <div className="mt-3">
       <SubjectsGate>
         {(subjects) => (
-          <div className="flex flex-wrap gap-3">
-            {subjects.map((subject, i) => (
-              <button
-                key={subject.slug}
-                disabled={!subject.available}
-                onClick={() => onShortcutClick(subject.slug)}
-                className={cn(
-                  "px-4 py-2 rounded-full border text-sm font-medium transition-all",
-                  subject.available ? "hover:scale-105 active:scale-95" : "opacity-50 cursor-not-allowed",
-                  COLORS[i % COLORS.length]
+          <ul className="flex flex-col divide-y divide-rule border-y border-rule">
+            {subjects.map((subject) => (
+              <li key={subject.slug}>
+                {subject.available ? (
+                  <button
+                    type="button"
+                    onClick={() => onShortcutClick(subject.slug)}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-md text-ink motion-calm hover:text-accent-text"
+                  >
+                    <span>{subject.name}</span>
+                    <span className="measured text-sm text-muted">{subject.code}</span>
+                  </button>
+                ) : (
+                  <p className="flex min-h-12 items-center justify-between gap-3 py-2 text-md text-muted">
+                    <span>{subject.name}</span>
+                    <span className="text-sm">Coming soon</span>
+                  </p>
                 )}
-              >
-                {subject.name}
-              </button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </SubjectsGate>
     </div>
-  );
-};
+  </section>
+);
 
 export default QuickStart;
