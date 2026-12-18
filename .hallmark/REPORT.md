@@ -29,6 +29,9 @@ Screenshots:
     - a sample marked answer
     - the subject table, read live from `/subjects`; only Physics 5054 and Maths 4024 are available, and the rest say "Coming soon"
     - a plain note for parents and teachers about what the product is and isn't
+- **Subjects without the server:** if `/subjects` doesn't answer, the app uses a built-in list (`src/lib/catalogue.ts`) matching the backend's configs, and says so with a "Check again" link. When the server answers, its list wins and planned boards are added after it.
+- **Boards and levels:** the exam board and level steps are always shown. Cambridge is selected. Federal Board (FBISE), Punjab boards (BISE) and Cambridge A Level are listed as "Coming soon" and can't be picked.
+- **Marks:** any whole number from 1 to 50. Type it, use − and +, or tap a common value. The "how many marks?" card in the chat also takes a typed number.
 - **Dashboard:** one form with one Solve button:
   1. Pick the subject.
   2. Set the marks.
@@ -72,7 +75,8 @@ The question form keeps its field names, types and state variables. These are th
 | Sidebar and Settings | "Student / Preview, not signed in" until sign-in exists |
 | Home footer | contact email placeholder |
 | `src/mocks/askResponses.ts` | sources read "MOCK past paper reference" |
-| Log in and Sign up | the Google button, which isn't connected yet |
+| Log in and Sign up | "Continue with Google", with Google's logo, which isn't connected yet |
+| `src/lib/catalogue.ts` | the planned boards, levels and subjects (FBISE, Punjab boards, Cambridge A Level): confirm these are the ones you plan |
 | Simplify, Explain further, Save, Report a mistake | buttons that show "not available yet" |
 
 ## Connecting the real `/ask`
@@ -81,7 +85,8 @@ The question form keeps its field names, types and state variables. These are th
 2. Photos: the backend has no image endpoint, so a photo is currently only shown in the chat. When an endpoint exists, send it from `ask()`; the image is already passed through `onSend`.
 3. needs_info: the backend doesn't say which detail is missing, so `missingDetail()` guesses from the message text. Have the backend return a `missing: "marks" | "figure"` field and read that instead.
 4. Maths `answer_latex`: it is currently shown as plain text. Lazy-load KaTeX in `AnswerCard` if you want it typeset.
-5. Delete `src/mocks/` once the real API is in use; nothing else imports it.
+5. The mock answers have a fixed 2 to 4 marking points whatever marks you pick; the real `/ask` writes one per mark.
+6. Delete `src/mocks/` once the real API is in use; nothing else imports it.
 
 ## Waiting on you
 

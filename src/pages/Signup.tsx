@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
+import { GoogleMark } from '../components/auth/GoogleMark';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { useToast } from '../components/ui/useToast';
 import AuthLayout from '../components/auth/AuthLayout';
-import { Globe } from 'lucide-react';
 
 export default function Signup() {
   const [isLoading, setIsLoading] = useState(false);
@@ -45,9 +45,9 @@ export default function Signup() {
           <span className="h-px flex-1 bg-rule" />or<span className="h-px flex-1 bg-rule" />
         </div>
 
-        <Button variant="secondary" size="lg" className="w-full" type="button" onClick={() => addToast("Google sign-up isn't connected yet.", 'info')}>
-          <Globe aria-hidden="true" size={18} />
-          Sign up with Google
+        <Button variant="secondary" size="lg" className="w-full" type="button" onClick={() => addToast("Google sign-up isn’t connected yet.", 'info')}>
+          <GoogleMark />
+          Continue with Google
         </Button>
       </form>
 

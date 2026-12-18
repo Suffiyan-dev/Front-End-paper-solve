@@ -9,6 +9,7 @@ import SubjectsGate from '../components/config/SubjectsGate';
 import { Badge } from '../components/ui/Badge';
 import { SAMPLE_ANSWER, SAMPLE_MARKS, SAMPLE_QUESTION } from '../components/home/sampleAnswer';
 import { useReveal } from '../components/home/useReveal';
+import type { SubjectInfo } from '../lib/subjects';
 
 const primary = 'inline-flex h-12 items-center justify-center gap-2 rounded-pill border border-accent bg-accent px-6 text-md font-medium text-accent-ink motion-calm hover:bg-accent/90';
 const secondary = 'inline-flex h-12 items-center justify-center gap-2 rounded-pill border border-rule-2 px-5 text-md font-medium text-ink motion-calm hover:border-muted hover:bg-paper-2';
@@ -25,6 +26,30 @@ const STATUS: Record<string, { label: string; variant: 'scheme' | 'primary' | 'o
   building: { label: 'Beta', variant: 'primary' },
   planned: { label: 'Coming soon', variant: 'outline' },
 };
+
+interface Row { key: string; name: string; where: string; code: string; status: string; available: boolean }
+
+/** Every subject of a board and level that answers today; one row for each board or level still to come. */
+function rowsOf(subjects: SubjectInfo[]): Row[] {
+  const openLevel = new Set(subjects.filter((s) => s.available).map((s) => `${s.board}/${s.level}`));
+  const openBoard = new Set(subjects.filter((s) => s.available).map((s) => s.board));
+  const rows: Row[] = [];
+  const later = new Map<string, Row & { levels: string[] }>();
+  for (const s of subjects) {
+    if (openLevel.has(`${s.board}/${s.level}`)) {
+      rows.push({ key: `${s.board}/${s.level}/${s.slug}`, name: s.name, where: `${s.board_name} ${s.level_name}`, code: s.code, status: s.status, available: s.available });
+      continue;
+    }
+    // A board with nothing ready gets one row; an open board's closed level gets its own.
+    const id = openBoard.has(s.board) ? `${s.board}/${s.level}` : s.board;
+    const row = later.get(id) ?? { key: id, name: '', where: '', code: '', status: 'planned', available: false, levels: [] };
+    if (!row.levels.includes(s.level_name)) row.levels.push(s.level_name);
+    row.name = openBoard.has(s.board) ? `${s.board_name} ${s.level_name}` : s.board_name;
+    row.where = openBoard.has(s.board) ? 'All subjects' : row.levels.join(' and ');
+    later.set(id, row);
+  }
+  return [...rows, ...later.values()];
+}
 
 export default function Home() {
   useReveal();
@@ -91,7 +116,7 @@ export default function Home() {
           <div data-reveal className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
             <div>
               <h2 id="subjects-title" className="text-section font-medium text-ink">What it answers today</h2>
-              <p className="mt-4 text-md text-ink-2">Only subjects it can check against real mark schemes. More are being built.</p>
+              <p className="mt-4 text-md text-ink-2">Cambridge O Level Physics and Maths work today. Other subjects and boards are being built and say so.</p>
             </div>
             <SubjectsGate>
               {(subjects) => (
@@ -106,13 +131,16 @@ export default function Home() {
                     </tr>
                   </thead>
                   <tbody>
-                    {subjects.map((s) => {
-                      const st = STATUS[s.status] ?? STATUS.planned;
+                    {rowsOf(subjects).map((r) => {
+                      const st = STATUS[r.status] ?? STATUS.planned;
                       return (
-                        <tr key={s.slug} className="border-b border-rule">
-                          <th scope="row" className={`py-4 pr-4 text-md font-normal ${s.available ? 'text-ink' : 'text-muted'}`}>{s.name}</th>
-                          <td className="hidden py-4 pr-4 text-md text-muted sm:table-cell">{s.board_name} {s.level_name}</td>
-                          <td className="measured py-4 pr-4 text-right text-md text-muted">{s.code}</td>
+                        <tr key={r.key} className="border-b border-rule">
+                          <th scope="row" className={`py-4 pr-4 text-md font-normal ${r.available ? 'text-ink' : 'text-muted'}`}>
+                            {r.name}
+                            <span className="block text-sm text-muted sm:hidden">{r.where}</span>
+                          </th>
+                          <td className="hidden py-4 pr-4 text-md text-muted sm:table-cell">{r.where}</td>
+                          <td className="measured py-4 pr-4 text-right text-md text-muted">{r.code}</td>
                           <td className="py-4 text-right"><Badge variant={st.variant}>{st.label}</Badge></td>
                         </tr>
                       );

@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { AlertCircle, BookX, Clock3, Hand, HelpCircle, PencilLine, WifiOff } from 'lucide-react';
 import { missingDetail, type AskRequest, type MessageStatus } from '../../lib/ask';
 import { useSubjects } from '../../hooks/useSubjects';
-import { MARKS_SCALE } from '../../constants/exam';
+import { MARKS_COMMON, MARKS_MAX, MARKS_MIN } from '../../constants/exam';
 import { Button } from '../ui/Button';
 import { cn } from '../../lib/utils';
 
@@ -42,6 +42,8 @@ const StatusCard: React.FC<StatusCardProps> = ({ kind, message, onRetry, onResen
   const detail = kind === 'needs_info' ? missingDetail(message) : null;
   const [figure, setFigure] = useState('');
   const figureId = useId();
+  const marksId = useId();
+  const [otherMarks, setOtherMarks] = useState('');
   const subjects = useSubjects();
   const ready = subjects.status === 'ready' ? subjects.subjects.filter((s) => s.available) : [];
 
@@ -64,10 +66,31 @@ const StatusCard: React.FC<StatusCardProps> = ({ kind, message, onRetry, onResen
           <fieldset>
             <legend className="mb-3 text-sm text-muted">How many marks is it worth?</legend>
             <div className="flex flex-wrap gap-2">
-              {MARKS_SCALE.slice(0, 8).map((m) => (
+              {MARKS_COMMON.slice(0, 8).map((m) => (
                 <Button key={m} type="button" variant="secondary" size="sm" className="measured w-11" onClick={() => onResend({ marks: m })}>{m}</Button>
               ))}
             </div>
+            <form
+              className="mt-3 flex items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const n = parseInt(otherMarks, 10);
+                if (n >= MARKS_MIN && n <= MARKS_MAX) onResend({ marks: n });
+              }}
+            >
+              <label htmlFor={marksId} className="text-sm text-muted">Other</label>
+              <input
+                id={marksId}
+                type="number"
+                inputMode="numeric"
+                min={MARKS_MIN}
+                max={MARKS_MAX}
+                value={otherMarks}
+                onChange={(e) => setOtherMarks(e.target.value)}
+                className="measured no-spinner h-9 w-16 rounded-pill border border-field bg-paper-3 text-center text-md text-ink motion-calm"
+              />
+              <Button type="submit" variant="secondary" size="sm" disabled={!(parseInt(otherMarks, 10) >= MARKS_MIN && parseInt(otherMarks, 10) <= MARKS_MAX)}>Use</Button>
+            </form>
           </fieldset>
         )}
 
@@ -111,7 +134,7 @@ const StatusCard: React.FC<StatusCardProps> = ({ kind, message, onRetry, onResen
         {kind === 'unsupported' && (
           <div className="flex flex-wrap gap-2">
             {ready.map((s) => (
-              <Button key={s.slug} type="button" variant="secondary" onClick={() => onResend({ board: s.board, level: s.level, subject: s.slug })}>
+              <Button key={`${s.board}/${s.level}/${s.slug}`} type="button" variant="secondary" onClick={() => onResend({ board: s.board, level: s.level, subject: s.slug })}>
                 Ask in {s.name}
               </Button>
             ))}

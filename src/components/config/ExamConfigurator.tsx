@@ -11,7 +11,7 @@ interface ExamConfiguratorProps {
   onConfigComplete: (config: { board: string, level: string, subject: string, marks: number }) => void;
   /** Called when a change leaves the choice incomplete again. */
   onIncomplete?: () => void;
-  /** A subject slug to jump to, from a Quick Start shortcut. */
+  /** A subject to jump to, as board/level/slug, from a Quick Start shortcut. */
   preset?: string | null;
 }
 
@@ -56,7 +56,7 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
 
   // A Quick Start shortcut sets board, level and subject in one go.
   useEffect(() => {
-    const s = subjects.find((x) => x.slug === preset && x.available);
+    const s = subjects.find((x) => `${x.board}/${x.level}/${x.slug}` === preset && x.available);
     if (s) setConfig((prev) => ({ ...prev, board: s.board, level: s.level, subject: s.slug }));
   }, [preset, subjects]);
 
@@ -77,20 +77,20 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
 
   return (
     <div className="flex flex-col gap-8">
-      {boards.length > 1 && (
+      {boards.length > 0 && (
         <Step n={n++} label="Exam board">
           <BoardSelector boards={boards} selectedBoard={config.board} onSelect={(id) => updateConfig('board', id)} />
         </Step>
       )}
 
-      {config.board && levels.length > 1 && (
+      {config.board && levels.length > 0 && (
         <Step n={n++} label="Level">
           <LevelSelector levels={levels} selectedLevel={config.level} onSelect={(l) => updateConfig('level', l)} />
         </Step>
       )}
 
       {config.level && (
-        <Step n={n++} label={boards.length > 1 || levels.length > 1 ? 'Subject' : `Subject, ${boards[0]?.name ?? ''} ${levels[0]?.name ?? ''}`}>
+        <Step n={n++} label="Subject">
           <SubjectSelector
             subjects={subjectsOf(subjects, config.board, config.level)}
             selectedSubject={config.subject}
@@ -101,7 +101,7 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
 
       {config.subject && (
         <Step n={n++} label="How many marks is it worth?">
-          <div className="max-w-md">
+          <div className="max-w-lg">
             <MarksSelector value={config.marks} onChange={(m) => updateConfig('marks', m)} />
           </div>
         </Step>
@@ -111,7 +111,7 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
 };
 
 const ExamConfigurator: React.FC<ExamConfiguratorProps> = (props) => (
-  <SubjectsGate>{(subjects) => <ExamConfiguratorBody {...props} subjects={subjects} />}</SubjectsGate>
+  <SubjectsGate showOffline>{(subjects) => <ExamConfiguratorBody {...props} subjects={subjects} />}</SubjectsGate>
 );
 
 export default ExamConfigurator;

@@ -52,7 +52,8 @@ const ChatContainer: React.FC<ChatContainerProps> = ({ sidebarOpen, onToggleSide
     if (first) setConfig({ board: first.board, level: first.level, subject: first.slug, marks: 5 });
   }, [config, subjects]);
 
-  const current = list.find((s) => s.slug === config?.subject);
+  const keyOf = (s: { board: string; level: string; subject?: string; slug?: string }) => `${s.board}/${s.level}/${s.subject ?? s.slug}`;
+  const current = config ? list.find((s) => keyOf(s) === keyOf(config)) : undefined;
   const sessionMetadata: QuestionMetadata = {
     board: current?.board_name ?? '',
     level: current?.level_name ?? '',
@@ -148,16 +149,20 @@ const ChatContainer: React.FC<ChatContainerProps> = ({ sidebarOpen, onToggleSide
           <div className="mx-auto grid w-full max-w-3xl gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
             <Select
               label="Subject"
-              value={config.subject}
+              value={keyOf(config)}
               onChange={(e) => {
-                const s = list.find((x) => x.slug === e.target.value);
+                const s = list.find((x) => keyOf(x) === e.target.value);
                 if (s) setConfig({ ...config, board: s.board, level: s.level, subject: s.slug });
               }}
             >
-              {list.map((s) => (
-                <option key={s.slug} value={s.slug} disabled={!s.available}>
-                  {s.board_name} {s.level_name} {s.name}{s.available ? '' : ' (coming soon)'}
-                </option>
+              {[...new Set(list.map((s) => `${s.board_name} ${s.level_name}`))].map((group) => (
+                <optgroup key={group} label={group}>
+                  {list.filter((s) => `${s.board_name} ${s.level_name}` === group).map((s) => (
+                    <option key={keyOf(s)} value={keyOf(s)} disabled={!s.available}>
+                      {s.name}{s.available ? '' : ' (coming soon)'}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </Select>
             <div className="flex flex-col gap-2">

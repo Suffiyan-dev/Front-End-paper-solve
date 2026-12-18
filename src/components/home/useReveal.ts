@@ -16,6 +16,9 @@ export function useReveal() {
       });
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    // The page is loaded lazily, so the browser looked for a #section before it existed: go there now.
+    const target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
+    target?.scrollIntoView();
     check();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
