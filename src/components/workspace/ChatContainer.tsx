@@ -61,7 +61,19 @@ const ChatContainer: React.FC<ChatContainerProps> = ({ sidebarOpen, onToggleSide
     marks: config?.marks ?? 5,
   };
 
-  useEffect(() => () => controllers.current.forEach((c) => c.abort()), []);
+  // Questions still being answered are cancelled only when the page really closes. React's StrictMode
+  // unmounts and remounts every component once in development; cancelling then would drop the
+  // question the dashboard just sent and leave its answer loading for ever.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      setTimeout(() => {
+        if (!mounted.current) controllers.current.forEach((c) => c.abort());
+      });
+    };
+  }, []);
 
   /** Asks the server and writes the reply into the assistant message with this id. */
   const run = useCallback(async (id: string, request: AskRequest) => {
@@ -104,12 +116,13 @@ const ChatContainer: React.FC<ChatContainerProps> = ({ sidebarOpen, onToggleSide
   const launched = useRef(false);
   useEffect(() => {
     const l = launch.current;
-    if (launched.current || !config || !l || (!l.question && !l.image)) return;
+    // wait for the subject list, so the question is labelled with its subject and not "Loading subjects…"
+    if (launched.current || !config || subjects.status === 'loading' || !l || (!l.question && !l.image)) return;
     launched.current = true;
     const text = l.question ?? (l.instructions ? `From the photo: ${l.instructions}` : '');
     handleSend(text, l.image);
     navigate(location.pathname, { replace: true, state: null });
-  }, [config, handleSend, location.pathname, navigate]);
+  }, [config, subjects.status, handleSend, location.pathname, navigate]);
 
   const resend = (reply: Message, patch: Partial<AskRequest>) => {
     if (!reply.request) return;

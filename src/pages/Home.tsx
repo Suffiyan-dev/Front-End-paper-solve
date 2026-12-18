@@ -116,7 +116,7 @@ export default function Home() {
           <div data-reveal className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
             <div>
               <h2 id="subjects-title" className="text-section font-medium text-ink">What it answers today</h2>
-              <p className="mt-4 text-md text-ink-2">Cambridge O Level Physics and Maths work today. Other subjects and boards are being built and say so.</p>
+              <p className="mt-4 text-md text-ink-2">Subjects marked Ready or Beta work today. Other subjects and boards are being built and say so.</p>
             </div>
             <SubjectsGate>
               {(subjects) => (
