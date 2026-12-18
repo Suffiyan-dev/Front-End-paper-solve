@@ -17,7 +17,10 @@ export interface AskRequest {
 }
 
 export interface AnswerSections {
-  answer_lines: string[];
+  answer_lines?: string[];                // Physics, Chemistry, Computer Science
+  working?: string[];                     // Maths, in place of answer_lines, then final_answer
+  final_answer?: string;
+  rounding?: string;                      // Maths: "exact", "3sf", ...
   marks_breakdown: string[];              // "method mark: …", "answer mark: …", "… [2 marks]"
   mistakes_source: 'examiner_reports' | 'general';
   examiner_quote: string;

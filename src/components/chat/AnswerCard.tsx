@@ -1,6 +1,7 @@
 import React from 'react';
 import { PenLine, X } from 'lucide-react';
 import type { AnsweredResponse } from '../../lib/ask';
+import { answerView } from '../../lib/answerView';
 import { cn } from '../../lib/utils';
 import { Badge } from '../ui/Badge';
 import MarkCalibration from './MarkCalibration';
@@ -38,6 +39,7 @@ function Section({ title, aside, children, index }: { title: string; aside?: Rea
  */
 const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRegenerate, onUnavailable, showActions = true }) => {
   const { sections } = response;
+  const view = answerView(response);
   const scheme = response.matched_mark_scheme?.source;
   let i = 0;
 
@@ -57,7 +59,7 @@ const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRege
 
       <Section title="Exam-ready answer" index={i++}>
         <ol className="flex flex-col gap-3">
-          {sections.answer_lines.map((line, n) => (
+          {view.answerLines.map((line, n) => (
             <li key={n} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-2">
               <span className="measured text-sm text-muted" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>
               <span className={cn('leading-relaxed text-ink break-words', isWorking(line) ? 'measured text-lg' : 'text-reading')}>{line}</span>
@@ -67,9 +69,10 @@ const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRege
       </Section>
 
       <Section title="What earns the marks" index={i++}>
-        <MarkCalibration marks={marks} points={sections.marks_breakdown} source={sections.marks_source} schemeSource={scheme} />
+        <MarkCalibration marks={marks} points={view.marksBreakdown} source={sections.marks_source} schemeSource={scheme} />
       </Section>
 
+      {(view.commonMistakes.length > 0 || sections.examiner_quote) && (
       <Section
         title="Common mistakes"
         index={i++}
@@ -81,7 +84,7 @@ const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRege
           <blockquote className="mb-4 border-l-2 border-cool pl-4 text-md leading-relaxed text-ink-2">{sections.examiner_quote}</blockquote>
         )}
         <ul className="flex flex-col gap-3">
-          {sections.common_mistakes.map((m, n) => (
+          {view.commonMistakes.map((m, n) => (
             <li key={n} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2">
               <X aria-hidden="true" size={18} className="mt-1 text-bad" />
               <span className="text-md leading-relaxed text-ink">{m}</span>
@@ -89,12 +92,13 @@ const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRege
           ))}
         </ul>
       </Section>
+      )}
 
-      {sections.diagram.length > 0 && (
+      {view.diagram.length > 0 && (
         <Section title="Diagram to draw" index={i++} aside={<span className="text-sm text-muted">Draw it in pencil with a ruler</span>}>
           <div className="rounded-pill border border-dashed border-rule-2 bg-paper-3 p-4 sm:p-5">
             <ol className="flex flex-col gap-3">
-              {sections.diagram.map((d, n) => (
+              {view.diagram.map((d, n) => (
                 <li key={n} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2">
                   <PenLine aria-hidden="true" size={16} className="mt-1 text-muted" />
                   <span className="text-md leading-relaxed text-ink">{d}</span>
@@ -107,7 +111,7 @@ const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRege
 
       <footer className="flex flex-col gap-5 border-t border-rule px-4 py-6 sm:px-8">
         <GroundingIndicator count={response.evidence?.length ?? 0} strength={response.evidence_strength} note={response.evidence_note} schemeSource={scheme} />
-        {response.warnings.length > 0 && (
+        {(response.warnings ?? []).length > 0 && (
           <ul className="flex flex-col gap-1 text-sm text-muted">
             {response.warnings.map((w, n) => <li key={n}>Check this: {w}</li>)}
           </ul>
