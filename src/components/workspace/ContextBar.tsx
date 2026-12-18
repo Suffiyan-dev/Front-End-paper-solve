@@ -33,7 +33,7 @@ const ContextBar: React.FC<ContextBarProps> = ({ board, level, subject, marks, o
         type="button"
         onClick={onEditConfig}
         aria-expanded={editing}
-        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-pill border border-rule-2 px-3 text-sm text-ink motion-calm hover:border-muted hover:bg-paper-2"
+        className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border border-field px-3 text-sm text-ink motion-calm hover:border-muted hover:bg-paper-2"
       >
         <SlidersHorizontal aria-hidden="true" size={16} className="text-muted" />
         <span className="measured text-accent-text">{marks}</span>

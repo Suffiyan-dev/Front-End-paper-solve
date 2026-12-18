@@ -38,6 +38,7 @@
   --color-muted: oklch(71% 0.01 250);
   --color-rule: oklch(31% 0.01 250);
   --color-rule-2: oklch(42% 0.012 250);
+  --color-field: oklch(52% 0.012 250);
   /* amber: the student */
   --color-accent: oklch(82% 0.15 80);
   --color-accent-ink: oklch(18% 0.04 75);
@@ -80,6 +81,7 @@
   --color-muted: oklch(46% 0.012 60);
   --color-rule: oklch(89% 0.008 80);
   --color-rule-2: oklch(77% 0.01 80);
+  --color-field: oklch(62% 0.01 80);
   --color-accent: oklch(80% 0.145 78);
   --color-accent-ink: oklch(20% 0.04 70);
   --color-accent-text: oklch(47% 0.115 62);

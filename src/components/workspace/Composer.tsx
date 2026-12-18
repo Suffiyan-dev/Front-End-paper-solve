@@ -52,7 +52,7 @@ const Composer: React.FC<ComposerProps> = ({ onSend, placeholder = 'Question and
             </button>
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-card border border-rule-2 bg-paper-2 p-1.5 motion-calm focus-within:border-accent">
+        <div className="flex items-end gap-2 rounded-card border border-field bg-paper-2 p-1.5 motion-calm has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-focus focus-within:border-accent-text">
           <button
             type="button"
             onClick={() => picker.current?.click()}

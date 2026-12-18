@@ -258,7 +258,7 @@ const Settings: React.FC = () => {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-3 text-sm text-muted">Saved on this device for now. The server doesn't read it yet.</p>
+                  <p className="mt-3 text-sm text-muted">Saved on this device for now. The server doesn’t read it yet.</p>
                 </div>
               </Card>
             </section>

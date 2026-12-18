@@ -81,7 +81,7 @@ const StatusCard: React.FC<StatusCardProps> = ({ kind, message, onRetry, onResen
               maxLength={1500}
               rows={3}
               placeholder="For example: a graph of speed against time, a straight line from 0 to 12 m/s over 4 s"
-              className="w-full resize-y rounded-pill border border-rule-2 bg-paper-3 p-3 text-md text-ink placeholder:text-muted motion-calm focus-visible:border-accent"
+              className="w-full resize-y rounded-pill border border-field bg-paper-3 p-3 text-md text-ink placeholder:text-muted motion-calm focus-visible:border-accent"
             />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={!figure.trim()}>Send with the figure</Button>

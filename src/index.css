@@ -2,7 +2,7 @@
  * hero: Stage (/) · nav: edge-aligned wordmark, two links, one action · footer: a quiet mast · imagery: the product (the marked answer) and one hairline figure, no photographs · signature: the marked script, ticks in the examiner's margin · console: graphite, paper by request
  * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (Console keeps still), answered with one reveal and marks that land in sequence, both off under reduced motion */
-/* Hallmark · waive: Console "no reveal" · the owner asked for section reveals and marking points that appear in sequence; one short rise, reduced motion removes it */
+/* Theme note, Console "no reveal": the owner asked for section reveals and marking points that appear in sequence; one short rise, reduced motion removes it */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);

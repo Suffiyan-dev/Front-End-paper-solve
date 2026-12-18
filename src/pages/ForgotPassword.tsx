@@ -20,7 +20,7 @@ export default function ForgotPassword() {
       <div className="w-full max-w-md">
         <Link to="/" aria-label="PaperSolve home" className="mb-10 inline-block rounded-pill"><Logo /></Link>
         <h1 className="text-section font-medium text-ink">Reset your password</h1>
-        <p className="mt-2 text-md text-ink-2">Enter your email and we'll send you a link to set a new one.</p>
+        <p className="mt-2 text-md text-ink-2">Enter your email and we’ll send you a link to set a new one.</p>
 
         {sent ? (
           <p role="status" className="reveal mt-8 rounded-card border border-rule bg-paper-2 p-4 text-md text-ink">

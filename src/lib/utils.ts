@@ -6,7 +6,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'display-s', 'display', 'section', 'title', 'lead', 'reading'],
-      color: ['paper', 'paper-2', 'paper-3', 'ink', 'ink-2', 'muted', 'rule', 'rule-2', 'accent', 'accent-ink', 'accent-text', 'accent-soft',
+      color: ['paper', 'paper-2', 'paper-3', 'ink', 'ink-2', 'muted', 'rule', 'rule-2', 'field', 'accent', 'accent-ink', 'accent-text', 'accent-soft',
         'cool', 'cool-text', 'cool-soft', 'ok', 'ok-soft', 'bad', 'bad-soft', 'focus', 'scrim'],
       radius: ['chip', 'pill', 'card', 'full'],
       font: ['display', 'body', 'sans', 'outlier', 'mono'],

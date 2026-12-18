@@ -35,7 +35,7 @@ export default function Home() {
         <div className="container flex h-16 items-center justify-between gap-4">
           <Link to="/" aria-label="PaperSolve home" className="rounded-pill"><Logo /></Link>
           <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
-            <a href="#marked" className="hidden h-10 items-center rounded-pill px-3 text-md text-muted motion-calm hover:text-ink md:inline-flex">How it's marked</a>
+            <a href="#marked" className="hidden h-10 items-center rounded-pill px-3 text-md text-muted motion-calm hover:text-ink md:inline-flex">How it’s marked</a>
             <a href="#subjects" className="hidden h-10 items-center rounded-pill px-3 text-md text-muted motion-calm hover:text-ink md:inline-flex">Subjects</a>
             <Link to="/login" className="inline-flex h-10 items-center whitespace-nowrap rounded-pill px-3 text-md text-muted motion-calm hover:text-ink">Log in</Link>
             <Link to="/dashboard" className="inline-flex h-10 items-center whitespace-nowrap rounded-pill border border-accent bg-accent px-4 text-md font-medium text-accent-ink motion-calm hover:bg-accent/90">
@@ -134,8 +134,8 @@ export default function Home() {
                 <dd className="mt-2 text-md text-ink-2">A practice tool. It shows how an answer is built for the marks, so students learn the pattern, not just the result.</dd>
               </div>
               <div className="border-t-2 border-rule-2 pt-4">
-                <dt className="text-md font-medium text-ink">What it isn't</dt>
-                <dd className="mt-2 text-md text-ink-2">A teacher. Answers can be wrong. Each one says how closely it matched past papers, and it can't see a figure unless the student describes it.</dd>
+                <dt className="text-md font-medium text-ink">What it isn’t</dt>
+                <dd className="mt-2 text-md text-ink-2">A teacher. Answers can be wrong. Each one says how closely it matched past papers, and it can’t see a figure unless the student describes it.</dd>
               </div>
             </dl>
           </div>

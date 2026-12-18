@@ -8,7 +8,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const fieldClass =
-  'w-full h-11 px-3 rounded-pill border border-rule-2 bg-paper-3 text-ink placeholder:text-muted motion-calm hover:border-muted focus-visible:border-accent';
+  'w-full h-11 px-3 rounded-pill border border-field bg-paper-3 text-ink placeholder:text-muted motion-calm hover:border-muted focus-visible:border-accent';
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, description, error, id, ...props }, ref) => {

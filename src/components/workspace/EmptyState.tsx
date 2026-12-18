@@ -21,7 +21,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ onPromptClick, subject }) => (
     <h1 className="text-display-s font-medium text-ink">Paste a past-paper question</h1>
     <p className="lead mt-4 text-ink-2">
       Put its marks at the end, like <span className="measured text-accent-text">[3]</span>, or set them above.
-      {subject ? <> You're asking in {subject}.</> : null}
+      {subject ? <> You’re asking in {subject}.</> : null}
     </p>
 
     <ul className="mt-10 flex flex-col divide-y divide-rule border-y border-rule">

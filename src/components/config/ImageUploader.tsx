@@ -83,7 +83,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText, 
               type="button"
               onClick={handleRemove}
               aria-label="Remove the photo"
-              className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-pill border border-rule-2 bg-paper-2 text-ink motion-calm hover:border-muted"
+              className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-pill border border-field bg-paper-2 text-ink motion-calm hover:border-muted"
             >
               <X aria-hidden="true" size={16} />
             </button>
@@ -97,7 +97,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText, 
               onChange={(e) => setInstructions(e.target.value)}
               placeholder="For example: only part (b), worth 3 marks"
               rows={2}
-              className="w-full resize-none rounded-pill border border-rule-2 bg-paper-3 p-3 text-md text-ink placeholder:text-muted motion-calm focus-visible:border-accent"
+              className="w-full resize-none rounded-pill border border-field bg-paper-3 p-3 text-md text-ink placeholder:text-muted motion-calm focus-visible:border-accent"
             />
           </div>
           <Button size="lg" className="w-full" onClick={startSolving} disabled={disabled}>
@@ -117,7 +117,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText, 
           <div className="flex items-start gap-3">
             <AlertCircle aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-bad" />
             <div>
-              <h3 className="text-md font-medium text-ink">That file couldn't be used</h3>
+              <h3 className="text-md font-medium text-ink">That file couldn’t be used</h3>
               <p className="mt-1 text-md text-ink-2">Choose a clear photo or screenshot of the question, in good light.</p>
             </div>
           </div>

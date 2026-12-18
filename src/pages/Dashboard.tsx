@@ -79,7 +79,7 @@ export default function Dashboard() {
                         onChange={(e) => setQuestion(e.target.value)}
                         maxLength={3000}
                         placeholder="Paste the whole question, including any part letters, like (b)(ii)"
-                        className="min-h-36 w-full resize-y rounded-card border border-rule-2 bg-paper-3 p-4 pr-20 text-reading leading-relaxed text-ink placeholder:text-muted motion-calm hover:border-muted focus-visible:border-accent"
+                        className="min-h-36 w-full resize-y rounded-card border border-field bg-paper-3 p-4 pr-20 text-reading leading-relaxed text-ink placeholder:text-muted motion-calm hover:border-muted focus-visible:border-accent"
                       />
                       {question && (
                         <button

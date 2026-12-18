@@ -31,7 +31,7 @@ export const MarksSelector = ({ value, onChange }: MarksSelectorProps) => {
           onClick={() => step(-1)}
           disabled={currentIndex === 0}
           aria-label="Fewer marks"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-pill border border-rule-2 bg-paper-2 text-ink motion-calm hover:border-muted disabled:opacity-40"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-pill border border-field bg-paper-2 text-ink motion-calm hover:border-muted disabled:opacity-40"
         >
           <Minus aria-hidden="true" size={16} />
         </button>
@@ -44,7 +44,7 @@ export const MarksSelector = ({ value, onChange }: MarksSelectorProps) => {
           onClick={() => step(1)}
           disabled={currentIndex === marks.length - 1}
           aria-label="More marks"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-pill border border-rule-2 bg-paper-2 text-ink motion-calm hover:border-muted disabled:opacity-40"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-pill border border-field bg-paper-2 text-ink motion-calm hover:border-muted disabled:opacity-40"
         >
           <Plus aria-hidden="true" size={16} />
         </button>
