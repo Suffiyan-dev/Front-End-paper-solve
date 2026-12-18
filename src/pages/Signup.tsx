@@ -53,7 +53,7 @@ export default function Signup() {
 
       <p className="mt-8 text-md text-ink-2">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-accent-text underline-offset-4 hover:underline">Log in</Link>
+        <Link to="/login" className="font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink">Log in</Link>
       </p>
     </AuthLayout>
   );

@@ -52,7 +52,7 @@ const AnswerCard: React.FC<AnswerCardProps> = ({ response, marks, onCopy, onRege
       </header>
 
       {response.notice && (
-        <p className="border-t border-rule bg-accent-soft px-4 py-3 text-sm text-ink sm:px-8">{response.notice}</p>
+        <p className="border-t border-rule bg-paper-3 px-4 py-3 text-sm text-ink sm:px-8">{response.notice}</p>
       )}
 
       <Section title="Exam-ready answer" index={i++}>

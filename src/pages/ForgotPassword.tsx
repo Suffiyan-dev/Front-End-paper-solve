@@ -35,7 +35,7 @@ export default function ForgotPassword() {
           </form>
         )}
 
-        <Link to="/login" className="mt-8 inline-flex min-h-11 items-center gap-2 text-md text-accent-text underline-offset-4 hover:underline">
+        <Link to="/login" className="mt-8 inline-flex min-h-11 items-center gap-2 text-md text-ink underline decoration-field underline-offset-4 hover:decoration-ink">
           <ArrowLeft aria-hidden="true" size={16} />Back to log in
         </Link>
       </div>

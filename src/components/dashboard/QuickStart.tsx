@@ -23,7 +23,7 @@ const QuickStart: React.FC<QuickStartProps> = ({ onShortcutClick }) => (
                   <button
                     type="button"
                     onClick={() => onShortcutClick(`${subject.board}/${subject.level}/${subject.slug}`)}
-                    className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-md text-ink motion-calm hover:text-accent-text"
+                    className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-md text-ink motion-calm hover:bg-paper-2"
                   >
                     <span>{subject.name}</span>
                     <span className="measured text-sm text-muted">{subject.code}</span>

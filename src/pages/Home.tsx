@@ -21,9 +21,9 @@ const PARTS = [
   { title: 'Diagram', text: 'Only when the question asks for one.' },
 ];
 
-const STATUS: Record<string, { label: string; variant: 'scheme' | 'primary' | 'outline' }> = {
+const STATUS: Record<string, { label: string; variant: 'scheme' | 'secondary' | 'outline' }> = {
   supported: { label: 'Ready', variant: 'scheme' },
-  building: { label: 'Beta', variant: 'primary' },
+  building: { label: 'Beta', variant: 'secondary' },
   planned: { label: 'Coming soon', variant: 'outline' },
 };
 

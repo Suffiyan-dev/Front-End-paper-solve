@@ -60,7 +60,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setUploadMode(!uploadMode)}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-pill px-2 text-sm text-accent-text motion-calm hover:underline"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-pill px-2 text-sm text-ink-2 motion-calm hover:bg-paper-2 hover:text-ink"
                 >
                   {uploadMode ? <Type aria-hidden="true" size={16} /> : <Image aria-hidden="true" size={16} />}
                   {uploadMode ? 'Type it instead' : 'Use a photo'}

@@ -100,7 +100,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onNewQuestion, onNa
       <Link to="/settings" onClick={onNavigate} className={rowClass}>
         <Settings aria-hidden="true" size={16} className="text-muted" />Settings
       </Link>
-      <Link to="/login" className={cn(rowClass, 'text-bad hover:text-bad')}>
+      <Link to="/login" className={rowClass}>
         <LogOut aria-hidden="true" size={16} />Log out
       </Link>
     </div>

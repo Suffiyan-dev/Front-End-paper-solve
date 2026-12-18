@@ -37,7 +37,7 @@ const SubjectsGate: React.FC<SubjectsGateProps> = ({ children, showOffline = fal
       {showOffline && result.offline && (
         <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 border-rule-2 pl-3" role="status">
           <p className="text-sm text-muted">The server didn’t answer, so this is the built-in subject list.</p>
-          <button type="button" onClick={result.retry} className="inline-flex min-h-10 items-center text-sm text-accent-text underline-offset-4 hover:underline">Check again</button>
+          <button type="button" onClick={result.retry} className="inline-flex min-h-10 items-center text-sm text-ink underline decoration-field underline-offset-4 hover:decoration-ink">Check again</button>
         </div>
       )}
       {children(result.subjects)}

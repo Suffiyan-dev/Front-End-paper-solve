@@ -86,7 +86,7 @@ const Settings: React.FC = () => {
                     active ? 'border-rule-2 bg-paper-2 text-ink' : 'border-transparent text-muted hover:text-ink',
                   )}
                 >
-                  <Icon aria-hidden="true" size={18} className={active ? 'text-accent-text' : undefined} />
+                  <Icon aria-hidden="true" size={18} className={active ? 'text-ink' : undefined} />
                   {cat.label}
                 </button>
               );
@@ -212,7 +212,7 @@ const Settings: React.FC = () => {
                     onClick={() => setAppearance(id)}
                     className={cn(choiceClass(appearance === id), 'flex-col items-start gap-2 p-4')}
                   >
-                    <Icon aria-hidden="true" size={18} className={appearance === id ? 'text-accent-text' : 'text-muted'} />
+                    <Icon aria-hidden="true" size={18} className={appearance === id ? 'text-ink' : 'text-muted'} />
                     <span className="text-md font-medium">{label}</span>
                     <span className="text-sm text-muted">{note}</span>
                   </button>

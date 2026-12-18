@@ -64,7 +64,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onSolve, onSwitchToText, 
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
-          className={`flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed p-6 text-center motion-calm focus-within:border-accent hover:border-muted ${dragging ? 'border-accent bg-accent-soft' : 'border-rule-2 bg-paper-3'}`}
+          className={`flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed p-6 text-center motion-calm focus-within:border-ink-2 hover:border-muted ${dragging ? 'border-ink-2 bg-paper-2' : 'border-field bg-paper-3'}`}
         >
           <ImageUp aria-hidden="true" size={24} className="text-muted" />
           <span className="text-md font-medium text-ink">Take or choose a photo of the question</span>

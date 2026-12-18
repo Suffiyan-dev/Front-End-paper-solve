@@ -22,7 +22,7 @@ const AppHeader: React.FC = () => (
             to={to}
             className={({ isActive }) => cn(
               'hidden h-10 items-center rounded-pill px-3 text-md motion-calm sm:inline-flex',
-              isActive ? 'text-ink underline decoration-accent decoration-2 underline-offset-8' : 'text-muted hover:text-ink',
+              isActive ? 'text-ink underline decoration-ink decoration-2 underline-offset-8' : 'text-muted hover:text-ink',
             )}
           >
             {label}

@@ -22,7 +22,7 @@ function Row({ item, note }: { item: ActivityItem; note: string }) {
     <li>
       <Link to="/workspace" className="group flex min-h-14 items-center justify-between gap-3 py-2 motion-calm">
         <span className="min-w-0">
-          <span className="block truncate text-md text-ink group-hover:text-accent-text">{item.title}</span>
+          <span className="block truncate text-md text-ink group-hover:underline group-hover:decoration-field group-hover:underline-offset-4">{item.title}</span>
           <span className="block truncate text-sm text-muted">{item.subject}, {note}</span>
         </span>
         <ChevronRight aria-hidden="true" size={16} className="shrink-0 text-muted" />

@@ -29,8 +29,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       aria-busy={isLoading || undefined}
       className={cn(
         'inline-flex items-center justify-center rounded-pill border font-medium motion-calm select-none',
-        'active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50',
+        'active:translate-y-px disabled:cursor-not-allowed',
         variants[variant],
+        // Not ready yet reads as neutral, not as a faded amber; a button that is loading keeps its colour.
+        disabled && !isLoading ? 'border-rule bg-paper-3 text-muted hover:bg-paper-3 active:translate-y-0' : 'disabled:opacity-50',
+        isLoading && 'disabled:opacity-100',
         sizes[size],
         className,
       )}

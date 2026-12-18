@@ -66,7 +66,7 @@ export const MarksSelector = ({ value, onChange }: MarksSelectorProps) => {
             onClick={() => onChange(m)}
             className={cn(
               'measured h-9 min-w-9 rounded-pill border px-2 text-sm motion-calm',
-              m === value ? 'border-accent-text bg-accent-soft text-ink' : 'border-rule-2 text-muted hover:border-muted hover:text-ink',
+              m === value ? 'border-accent-text bg-paper-2 text-ink ring-1 ring-inset ring-accent-text' : 'border-rule-2 text-muted hover:border-muted hover:text-ink',
             )}
           >
             {m}

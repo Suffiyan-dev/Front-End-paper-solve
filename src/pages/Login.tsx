@@ -40,7 +40,7 @@ export default function Login() {
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
             <label htmlFor="login-password" className="text-sm font-medium text-ink">Password</label>
-            <Link to="/forgot-password" className="text-sm text-accent-text underline-offset-4 hover:underline">
+            <Link to="/forgot-password" className="text-sm text-ink underline decoration-field underline-offset-4 hover:decoration-ink">
               Forgot password?
             </Link>
           </div>
@@ -86,7 +86,7 @@ export default function Login() {
 
       <p className="mt-8 text-md text-ink-2">
         New to PaperSolve?{' '}
-        <Link to="/signup" className="font-medium text-accent-text underline-offset-4 hover:underline">Create an account</Link>
+        <Link to="/signup" className="font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink">Create an account</Link>
       </p>
     </AuthLayout>
   );
