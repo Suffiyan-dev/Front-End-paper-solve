@@ -1,16 +1,17 @@
-import React from 'react';
-import { cn } from '../../lib/utils';
+import { Minus, Plus } from 'lucide-react';
+import { MARKS_SCALE } from '../../constants/exam';
 
 interface MarksSelectorProps {
   value: number;
   onChange: (val: number) => void;
 }
 
+// The marks decide how long the answer is: one marking point per mark, as on the paper.
 export const MarksSelector = ({ value, onChange }: MarksSelectorProps) => {
-  const marks = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+  const marks = MARKS_SCALE;
 
-  // Map the index of the marks array to a 0-100 range for the input range
-  const currentIndex = marks.indexOf(value);
+  // The range input works on 0 to 100; each mark on the scale sits on a step of it.
+  const currentIndex = Math.max(0, marks.indexOf(value));
   const percentage = (currentIndex / (marks.length - 1)) * 100;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -20,77 +21,50 @@ export const MarksSelector = ({ value, onChange }: MarksSelectorProps) => {
     onChange(snappedValue);
   };
 
+  const step = (by: number) => onChange(marks[Math.max(0, Math.min(currentIndex + by, marks.length - 1))]);
+
   return (
-    <div className="w-full max-w-md mx-auto space-y-8 py-8 px-4">
-      {/* Prominent Value Display */}
-      <div className="text-center space-y-2">
-        <div className="text-5xl font-Montserrat font-bold text-text-heading tracking-tight">
-          {value} <span className="text-brand-primary">marks</span>
-        </div>
-        <p className="text-sm font-medium text-text-muted">
-          Answer structured for a {value}-mark response.
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          disabled={currentIndex === 0}
+          aria-label="Fewer marks"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-pill border border-rule-2 bg-paper-2 text-ink motion-calm hover:border-muted disabled:opacity-40"
+        >
+          <Minus aria-hidden="true" size={16} />
+        </button>
+        <p className="min-w-0 flex-1 text-center" aria-live="polite">
+          <span className="measured text-3xl leading-none text-accent-text">{value}</span>
+          <span className="ml-2 text-md text-ink-2">{value === 1 ? 'mark' : 'marks'}</span>
         </p>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          disabled={currentIndex === marks.length - 1}
+          aria-label="More marks"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-pill border border-rule-2 bg-paper-2 text-ink motion-calm hover:border-muted disabled:opacity-40"
+        >
+          <Plus aria-hidden="true" size={16} />
+        </button>
       </div>
 
-      {/* Custom Slider Container */}
-      <div className="relative px-4 group">
-        {/* Hidden Native Input for Accessibility & Logic */}
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={percentage}
-          onChange={handleInputChange}
-          className="absolute inset-0 w-full h-12 opacity-0 cursor-pointer z-30"
-          aria-label="Select marks for answer depth"
-          aria-valuemin={marks[0]}
-          aria-valuemax={marks[marks.length - 1]}
-          aria-valuenow={value}
-        />
-
-        {/* Visual Track */}
-        <div className="relative h-2 w-full bg-surface-border rounded-full overflow-hidden">
-          {/* Active Fill */}
-          <div
-            className="absolute h-full bg-brand-primary transition-all duration-200 ease-out"
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
-
-        {/* Ticks and Labels */}
-        <div className="absolute top-6 left-0 w-full px-4 flex justify-between items-center">
-          {marks.map((mark) => {
-            const isSelected = value === mark;
-            return (
-              <div key={mark} className="flex flex-col items-center gap-2">
-                {/* Subtle Tick */}
-                <div className={cn(
-                  "w-0.5 h-2 rounded-full transition-all duration-200",
-                  isSelected ? "bg-brand-primary h-3 w-1" : "bg-gray-300"
-                )} />
-                {/* Label: Only show key marks or based on space to avoid clutter */}
-                {(mark === 1 || mark === 5 || mark === 10 || mark === 20 || isSelected) && (
-                  <span className={cn(
-                    "text-[10px] font-bold transition-all duration-200",
-                    isSelected ? "text-brand-primary scale-110" : "text-gray-400"
-                  )}>
-                    {mark}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Custom Visual Thumb */}
-        <div
-          className="absolute top-1/2 -translate-y-1/2 w-6 h-6 bg-white border-4 border-brand-primary rounded-full shadow-lg transition-all duration-200 ease-out z-20 pointer-events-none group-focus-within:ring-4 ring-brand-primary/20"
-          style={{
-            left: `calc(${percentage}% - 12px)`,
-          }}
-        >
-          <div className="w-1 h-1 bg-brand-primary rounded-full m-auto mt-2" />
-        </div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step={100 / (marks.length - 1)}
+        value={percentage}
+        onChange={handleInputChange}
+        className="h-11 w-full cursor-pointer"
+        aria-label="Marks for this question"
+        aria-valuetext={`${value} ${value === 1 ? 'mark' : 'marks'}`}
+      />
+      <div className="measured flex justify-between text-xs text-muted" aria-hidden="true">
+        {marks.map((m) => (
+          <span key={m} className={m === value ? 'text-accent-text' : undefined}>{m}</span>
+        ))}
       </div>
     </div>
   );

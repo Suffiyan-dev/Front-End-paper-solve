@@ -7,43 +7,44 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean;
 }
 
+// One primary style on every screen: amber, because the primary action is always the student's own.
+const variants = {
+  primary: 'bg-accent text-accent-ink border-accent hover:bg-accent/90',
+  secondary: 'bg-paper-2 text-ink border-rule-2 hover:bg-paper-3 hover:border-muted',
+  outline: 'bg-paper-2 text-ink border-rule-2 hover:bg-paper-3 hover:border-muted',
+  ghost: 'bg-transparent text-ink-2 border-transparent hover:bg-paper-2 hover:text-ink',
+};
+
+const sizes = {
+  sm: 'h-9 px-3 text-sm gap-2',
+  md: 'h-11 px-4 text-md gap-2',
+  lg: 'h-12 px-6 text-md gap-2',
+};
+
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', isLoading, children, ...props }, ref) => {
-    const variants = {
-      primary: 'bg-brand-primary text-white hover:bg-brand-secondary shadow-sm',
-      secondary: 'bg-brand-soft text-brand-primary hover:bg-brand-primary/10',
-      outline: 'bg-white text-text-heading border border-surface-border hover:bg-surface-background',
-      ghost: 'text-text-body hover:bg-surface-background',
-    };
-
-    const sizes = {
-      sm: 'px-3 py-1.5 text-xs',
-      md: 'px-4 py-2 text-sm',
-      lg: 'px-6 py-3 text-base font-semibold',
-    };
-
-    return (
-      <button
-        ref={ref}
-        disabled={isLoading}
-        className={cn(
-          'inline-flex items-center justify-center rounded-md font-medium transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-brand-primary/30 focus:ring-offset-2 motion-safe:transition-all',
-          variants[variant],
-          sizes[size],
-          className
-        )}
-        {...props}
-      >
-        {isLoading ? (
-          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.35 0 0 5.35 0 12h4z"></path>
-          </svg>
-        ) : null}
-        {children}
-      </button>
-    );
-  }
+  ({ className, variant = 'primary', size = 'md', isLoading, disabled, children, ...props }, ref) => (
+    <button
+      ref={ref}
+      disabled={isLoading || disabled}
+      aria-busy={isLoading || undefined}
+      className={cn(
+        'inline-flex items-center justify-center rounded-pill border font-medium motion-calm select-none',
+        'active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50',
+        variants[variant],
+        sizes[size],
+        className,
+      )}
+      {...props}
+    >
+      {isLoading ? (
+        <svg aria-hidden="true" className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
+          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      ) : null}
+      {children}
+    </button>
+  ),
 );
 
 Button.displayName = 'Button';

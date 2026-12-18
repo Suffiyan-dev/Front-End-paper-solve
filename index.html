@@ -1,13 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>papersolve-front-end</title>
+    <meta name="description" content="Paste an O Level past-paper question and its marks. PaperSolve writes the answer the way the mark scheme rewards it." />
+    <meta name="theme-color" content="#15181c" />
+    <title>PaperSolve</title>
+    <!-- The theme is set before the first paint, so a dark page never flashes white at night. -->
+    <script>
+      (function () {
+        var pick = 'dark';
+        try { pick = localStorage.getItem('papersolve-appearance') || 'dark'; } catch (e) {}
+        var dark = pick === 'system' ? !window.matchMedia('(prefers-color-scheme: light)').matches : pick !== 'light';
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript><p style="padding:24px">PaperSolve needs JavaScript to write answers. Please turn it on and reload the page.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

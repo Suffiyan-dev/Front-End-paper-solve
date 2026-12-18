@@ -1,32 +1,29 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 
-interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'primary' | 'secondary' | 'outline';
+interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'scheme' | 'warn';
 }
 
-export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
-  ({ className, variant = 'primary', children, ...props }, ref) => {
-    const variants = {
-      primary: 'bg-brand-primary/10 text-brand-primary border-brand-primary/20',
-      secondary: 'bg-slate-100 text-slate-600 border-slate-200',
-      outline: 'bg-transparent text-text-body border-surface-border',
-    };
+// A chip carries state only. Amber is the student's, cool is the mark scheme's.
+const variants = {
+  primary: 'bg-accent-soft text-accent-text border-accent/40',
+  scheme: 'bg-cool-soft text-cool-text border-cool/40',
+  secondary: 'bg-paper-3 text-ink-2 border-rule',
+  outline: 'bg-transparent text-muted border-rule-2',
+  warn: 'bg-bad-soft text-bad border-bad/40',
+};
 
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors',
-          variants[variant],
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  }
+export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
+  ({ className, variant = 'primary', children, ...props }, ref) => (
+    <span
+      ref={ref}
+      className={cn('inline-flex items-center gap-1 rounded-chip border px-2 py-0.5 text-xs font-medium whitespace-nowrap', variants[variant], className)}
+      {...props}
+    >
+      {children}
+    </span>
+  ),
 );
 
 Badge.displayName = 'Badge';

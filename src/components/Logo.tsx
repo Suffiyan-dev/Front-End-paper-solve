@@ -6,47 +6,19 @@ interface LogoProps {
   className?: string;
 }
 
-export const Logo = React.forwardRef<HTMLDivElement, LogoProps>(
-  ({ variant = 'full', className }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          'flex items-center gap-2 select-none',
-          className
-        )}
-      >
-        {/* Logo Icon: A stylized "Solved Paper" - overlapping sheets with a checkmark */}
-        <div className="relative w-8 h-8 flex items-center justify-center">
-          <div className="absolute w-6 h-8 bg-brand-primary rounded-sm rotate-3 shadow-sm" />
-          <div className="absolute w-6 h-8 bg-brand-primary/80 rounded-sm -rotate-3 shadow-sm border border-white/20" />
-          <div className="absolute w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-sm border border-brand-primary/10">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#2563EB"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
-        </div>
-
-        {variant !== 'icon' && (
-          <div className="flex items-baseline">
-            <span className="text-xl font-display font-bold text-text-heading tracking-tight">
-              Paper<span className="text-brand-primary">Solve</span>
-            </span>
-          </div>
-        )}
-      </div>
-    );
-  }
-);
+/**
+ * The mark: a sheet with one cool tick in its margin, the way an examiner marks a line.
+ * Drawn in currentColor and the cool token, so it follows the theme.
+ */
+export const Logo = React.forwardRef<HTMLDivElement, LogoProps>(({ variant = 'full', className }, ref) => (
+  <div ref={ref} className={cn('flex items-center gap-2 select-none text-ink', className)}>
+    <svg aria-hidden="true" viewBox="0 0 28 28" className="h-7 w-7 shrink-0" fill="none">
+      <rect x="4.5" y="3.5" width="17" height="21" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8.5 9.5h7M8.5 13.5h9M8.5 17.5h5" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M17 17.8l2.2 2.2 4.6-5.2" className="stroke-cool" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+    {variant !== 'icon' && <span className="font-display text-lg font-medium tracking-tight">PaperSolve</span>}
+  </div>
+));
 
 Logo.displayName = 'Logo';
