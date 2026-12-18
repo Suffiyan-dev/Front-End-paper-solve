@@ -1,5 +1,4 @@
 import React from 'react';
-import { Badge } from '../ui/Badge';
 
 interface QuestionCardProps {
   text: string;
@@ -8,33 +7,25 @@ interface QuestionCardProps {
     level: string;
     marks: number;
   };
+  /** A photo the question came from, shown small above the text. */
+  imageUrl?: string;
 }
 
-const QuestionCard: React.FC<QuestionCardProps> = ({ text, metadata }) => {
-  return (
-    <div className="w-full max-w-3xl mx-auto mb-8 animate-in slide-in-from-left-4 duration-500">
-      <div className="bg-white border-2 border-surface-border rounded-2xl p-6 shadow-sm relative overflow-hidden">
-        {/* Exam Watermark/Header */}
-        <div className="absolute top-0 right-0 p-4">
-          <Badge variant="outline" className="font-bold text-xs uppercase tracking-widest">
-            {metadata.marks} Marks
-          </Badge>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-text-muted uppercase tracking-wide">
-            <span>{metadata.subject}</span>
-            <span className="text-gray-300">•</span>
-            <span>{metadata.level}</span>
-          </div>
-
-          <p className="text-lg font-medium text-text-heading leading-relaxed pt-2">
-            {text}
-          </p>
-        </div>
-      </div>
+// The student's own question: amber, because it is theirs. The marks sit where the paper prints them.
+const QuestionCard: React.FC<QuestionCardProps> = ({ text, metadata, imageUrl }) => (
+  <section aria-label="Your question" className="reveal w-full border-l-2 border-accent pl-4 sm:pl-5">
+    <div className="flex items-baseline justify-between gap-4">
+      <p className="text-sm text-muted">
+        Your question{metadata.subject ? <>, {metadata.level} {metadata.subject}</> : null}
+      </p>
+      <p className="measured shrink-0 text-sm text-accent-text">[{metadata.marks}]</p>
     </div>
-  );
-};
+    {imageUrl && (
+      <img src={imageUrl} alt="The photo of your question" loading="lazy" decoding="async" width={320} height={180}
+        className="mt-3 aspect-video w-full max-w-xs rounded-card border border-rule object-cover" />
+    )}
+    <p className="mt-2 whitespace-pre-wrap text-reading leading-relaxed text-ink">{text}</p>
+  </section>
+);
 
 export default QuestionCard;
