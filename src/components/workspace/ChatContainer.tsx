@@ -6,6 +6,7 @@ import type { SubjectInfo } from '../../lib/subjects';
 import type { Message, QuestionMetadata, SessionConfig, WorkspaceLaunch } from '../../types/workspace';
 import { useToast } from '../ui/useToast';
 import { MarksSelector } from '../ui/MarksSelector';
+import { marksInText } from '../../constants/exam';
 import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
 import ContextBar from './ContextBar';
@@ -25,8 +26,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** The marks a question carries: the session's setting, unless the question ends with its own, like [3]. */
 function marksFor(text: string, fallback: number) {
-  const m = /\[\s*(\d{1,2})\s*\]\s*$/.exec(text);
-  return m ? Number(m[1]) : fallback;
+  return marksInText(text.trim()) ?? fallback;
 }
 
 const ChatContainer: React.FC<ChatContainerProps> = ({ sidebarOpen, onToggleSidebar }) => {

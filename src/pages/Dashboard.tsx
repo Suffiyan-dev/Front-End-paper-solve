@@ -8,6 +8,7 @@ import QuickStart from '../components/dashboard/QuickStart';
 import RecentActivity from '../components/dashboard/RecentActivity';
 import AppHeader from '../components/AppHeader';
 import type { SessionConfig, WorkspaceLaunch } from '../types/workspace';
+import { marksInText } from '../constants/exam';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ export default function Dashboard() {
               if (ready && config) launch({ question: question.trim(), config });
             }}
           >
-            <ExamConfigurator onConfigComplete={handleSolve} onIncomplete={() => setConfig(null)} preset={preset} />
+            <ExamConfigurator onConfigComplete={handleSolve} onIncomplete={() => setConfig(null)} preset={preset} marksFromQuestion={marksInText(question.trim())} />
 
             <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-3">
               <span className="measured pt-0.5 text-md text-muted" aria-hidden="true">Q</span>

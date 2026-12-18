@@ -31,7 +31,7 @@ Screenshots:
     - a plain note for parents and teachers about what the product is and isn't
 - **Subjects without the server:** if `/subjects` doesn't answer, the app uses a built-in list (`src/lib/catalogue.ts`) matching the backend's configs, and says so with a "Check again" link. When the server answers, its list wins and planned boards are added after it.
 - **Boards and levels:** the exam board and level steps are always shown. Cambridge is selected. Federal Board (FBISE), Punjab boards (BISE) and Cambridge A Level are listed as "Coming soon" and can't be picked.
-- **Marks:** any whole number from 1 to 50. Type it, use − and +, or tap a common value. The "how many marks?" card in the chat also takes a typed number.
+- **Marks:** a 1 to 20 slider with − and + for exact steps. A question that ends with its marks, like `[3]`, sets the slider by itself, on the dashboard and in the workspace.
 - **Dashboard:** one form with one Solve button:
   1. Pick the subject.
   2. Set the marks.

@@ -13,6 +13,8 @@ interface ExamConfiguratorProps {
   onIncomplete?: () => void;
   /** A subject to jump to, as board/level/slug, from a Quick Start shortcut. */
   preset?: string | null;
+  /** Marks the pasted question gives itself, like "[3]" at its end; they set the slider. */
+  marksFromQuestion?: number | null;
 }
 
 function Step({ n, label, children }: { n: number; label: string; children: React.ReactNode }) {
@@ -31,7 +33,7 @@ const only = <T extends { id: string; available: number }>(groups: T[]) => {
   return open.length === 1 ? open[0].id : null;
 };
 
-const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: SubjectInfo[] }> = ({ onConfigComplete, onIncomplete, preset, subjects }) => {
+const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: SubjectInfo[] }> = ({ onConfigComplete, onIncomplete, preset, marksFromQuestion, subjects }) => {
   const [config, setConfig] = useState(() => {
     const board = only(boardsOf(subjects));
     const level = board ? only(levelsOf(subjects, board)) : null;
@@ -59,6 +61,11 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
     const s = subjects.find((x) => `${x.board}/${x.level}/${x.slug}` === preset && x.available);
     if (s) setConfig((prev) => ({ ...prev, board: s.board, level: s.level, subject: s.slug }));
   }, [preset, subjects]);
+
+  // A question that ends with its marks sets them, so pasting straight from the paper is one step.
+  useEffect(() => {
+    if (marksFromQuestion) setConfig((prev) => (prev.marks === marksFromQuestion ? prev : { ...prev, marks: marksFromQuestion }));
+  }, [marksFromQuestion]);
 
   // The parent always holds the current complete choice, so one Solve button is enough.
   const report = useRef({ onConfigComplete, onIncomplete });
@@ -103,6 +110,11 @@ const ExamConfiguratorBody: React.FC<ExamConfiguratorProps & { subjects: Subject
         <Step n={n++} label="How many marks is it worth?">
           <div className="max-w-lg">
             <MarksSelector value={config.marks} onChange={(m) => updateConfig('marks', m)} />
+            <p className="mt-2 text-sm text-muted" aria-live="polite">
+              {marksFromQuestion === config.marks
+                ? <>Read from your question’s <span className="measured">[{marksFromQuestion}]</span></>
+                : <>Or end the question with its marks, like <span className="measured">[3]</span></>}
+            </p>
           </div>
         </Step>
       )}
